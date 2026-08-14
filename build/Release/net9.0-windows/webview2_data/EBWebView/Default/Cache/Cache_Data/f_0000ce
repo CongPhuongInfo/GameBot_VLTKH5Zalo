@@ -1,0 +1,2388 @@
+{
+	"Cụm Mới": [
+		{
+			"id": 388,
+			"name": "SZ388. Phong Đao",
+			"status": 1,
+			"url": "wss://zl2.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 387,
+			"name": "SZ387. Huyền Đao",
+			"status": 1,
+			"url": "wss://zl2.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 386,
+			"name": "SZ386. Ảnh Đao",
+			"status": 1,
+			"url": "wss://zl62.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 385,
+			"name": "SZ385. Long Đao",
+			"status": 1,
+			"url": "wss://zl62.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 384,
+			"name": "SZ384. Thiết Đao",
+			"status": 1,
+			"url": "wss://zl62.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 383,
+			"name": "SZ383. Liễu Đao",
+			"status": 1,
+			"url": "wss://zl4.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 382,
+			"name": "SZ382. Mộc Đao",
+			"status": 1,
+			"url": "wss://zl4.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 381,
+			"name": "SZ381. Minh Đao",
+			"status": 1,
+			"url": "wss://zl64.vltkh5.zagoo.vn:6061/game"
+		}
+	],
+	"Cụm 1": [
+		{
+			"id": 1,
+			"name": "SZ1.Thái Sơn",
+			"status": 0,
+			"url": "wss://zl1.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 2,
+			"name": "SZ2.Hoa Sơn",
+			"status": 0,
+			"url": "wss://zl1.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 3,
+			"name": "SZ3.Vu Sơn",
+			"status": 0,
+			"url": "wss://zl1.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 4,
+			"name": "SZ4.Hành Sơn",
+			"status": 0,
+			"url": "wss://zl1.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 5,
+			"name": "SZ5.Tung Sơn",
+			"status": 0,
+			"url": "wss://zl1.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 6,
+			"name": "SZ6.Trường Giang",
+			"status": 0,
+			"url": "wss://zl1.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 7,
+			"name": "SZ7.Châu Giang",
+			"status": 0,
+			"url": "wss://zl1.vltkh5.zagoo.vn:6061/game"
+		}
+	],
+	"Cụm 2": [
+		{
+			"id": 8,
+			"name": "SZ8.Cửu Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 9,
+			"name": "SZ9.Linh Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 10,
+			"name": "SZ10.Long Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 11,
+			"name": "SZ11.Hằng Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 12,
+			"name": "SZ12.Thiên Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 13,
+			"name": "SZ13.Tuyết Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 14,
+			"name": "SZ14.Kim Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 15,
+			"name": "SZ15.Phật Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 16,
+			"name": "SZ16.Triết Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 17,
+			"name": "SZ17.Lệ Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 18,
+			"name": "SZ18.Vũ Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		}
+	],
+	"Cụm 3": [
+		{
+			"id": 19,
+			"name": "SZ19.Ngân Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 20,
+			"name": "SZ20.Đạo Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 21,
+			"name": "SZ21.Dược Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 22,
+			"name": "SZ22.Kỳ Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 23,
+			"name": "SZ23.Thành Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 51,
+			"name": "SZ51.Quân Long",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 52,
+			"name": "SZ52.Thương Long",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 53,
+			"name": "SZ53.Lôi Long",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 54,
+			"name": "SZ54.Vân Long",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 55,
+			"name": "SZ55.Thăng Long",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 56,
+			"name": "SZ56.Hỏa Phụng",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 57,
+			"name": "SZ57.Thiên Phụng",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 58,
+			"name": "SZ58.Tiên Phụng",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 59,
+			"name": "SZ59.Ngọc Phụng",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		}
+	],
+	"Cụm 4": [
+		{
+			"id": 24,
+			"name": "SZ24.Thanh Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 25,
+			"name": "SZ25.Lương Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 26,
+			"name": "SZ26.Độc Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 27,
+			"name": "SZ27.Cầm Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 28,
+			"name": "SZ28.Quách Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 29,
+			"name": "SZ29.Hồng Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 30,
+			"name": "SZ30.Thiện Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 60,
+			"name": "SZ60.Linh Phụng",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 61,
+			"name": "SZ61.Du Long",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 62,
+			"name": "SZ62.Vu Long",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 63,
+			"name": "SZ63.Ngoạ Long",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 64,
+			"name": "SZ64.Tiềm Long",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 65,
+			"name": "SZ65.Thần Long",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 66,
+			"name": "SZ66.Hoàng Phụng",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 67,
+			"name": "SZ67.Nhật Phụng",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 68,
+			"name": "SZ68.Tân Phụng",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 69,
+			"name": "SZ69.Kỳ Phụng",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 70,
+			"name": "SZ70.Phi Phụng",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:6061/game"
+		}
+	],
+	"Cụm 5": [
+		{
+			"id": 31,
+			"name": "SZ31.Phong Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 32,
+			"name": "SZ32.Vân Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 33,
+			"name": "SZ33.Hắc Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 34,
+			"name": "SZ34.Bạch Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 35,
+			"name": "SZ35.Nguyệt Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 36,
+			"name": "SZ36.Hoa Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 37,
+			"name": "SZ37.Nguyệt Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 38,
+			"name": "SZ38.Minh Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 39,
+			"name": "SZ39.Dạ Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 40,
+			"name": "SZ40.Nhật Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 41,
+			"name": "SZ41.Đông Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 42,
+			"name": "SZ42.Tây Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 43,
+			"name": "SZ43.Nam Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 44,
+			"name": "SZ44.Bắc Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 45,
+			"name": "SZ45.Trung Sơn",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 46,
+			"name": "SZ46.An Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 47,
+			"name": "SZ47.Hà Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 48,
+			"name": "SZ48.Kiên Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 49,
+			"name": "SZ49.Tiền Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 50,
+			"name": "SZ50.Hậu Giang",
+			"status": 0,
+			"url": "wss://zl8.vltkh5.zagoo.vn:7061/game"
+		}
+	],
+	"Cụm 6": [
+		{
+			"id": 71,
+			"name": "SZ71.Tàng Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 72,
+			"name": "SZ72.Giáng Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 73,
+			"name": "SZ73. Bá Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 74,
+			"name": "SZ74. Khánh Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 75,
+			"name": "SZ75. Kiến Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 76,
+			"name": "SZ76. Minh Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 77,
+			"name": "SZ77. Hồng Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 78,
+			"name": "SZ78. Loan Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 79,
+			"name": "SZ79. Tuyết Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 80,
+			"name": "SZ80. Thanh Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 81,
+			"name": "SZ81. Song Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 82,
+			"name": "SZ82. Duy Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 83,
+			"name": "SZ83. Thừa Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 84,
+			"name": "SZ84. Chiến Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 85,
+			"name": "SZ85. Kỳ Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 86,
+			"name": "SZ86. Sở Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 87,
+			"name": "SZ87. Hoa Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 88,
+			"name": "SZ88. Diệp Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 89,
+			"name": "SZ89. Kim Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 90,
+			"name": "SZ90. Y Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 91,
+			"name": "SZ91. Hưng Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 92,
+			"name": "SZ92. Minh Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 93,
+			"name": "SZ93. Hải Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 94,
+			"name": "SZ94. Phúc Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 95,
+			"name": "SZ95. Châu Long",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 96,
+			"name": "SZ96. Diệu Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 97,
+			"name": "SZ97. Lâm Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		}
+	],
+	"Cụm 7": [
+		{
+			"id": 98,
+			"name": "SZ98. Hiệp Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 99,
+			"name": "SZ99. Vũ Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 100,
+			"name": "SZ100. Yến Phụng",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 101,
+			"name": "SZ101. Kim Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 102,
+			"name": "SZ102. Mộc Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 103,
+			"name": "SZ103. Thủy Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 104,
+			"name": "SZ104. Hỏa Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 105,
+			"name": "SZ105. Thổ Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 106,
+			"name": "SZ106. Phong Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 107,
+			"name": "SZ107. Vũ Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 108,
+			"name": "SZ108. Lôi Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 109,
+			"name": "SZ109. Điện Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 110,
+			"name": "SZ110. Quang Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 111,
+			"name": "SZ111. Long Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 112,
+			"name": "SZ112. Lân Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 113,
+			"name": "SZ113. Quy Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 114,
+			"name": "SZ114. Phụng Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 115,
+			"name": "SZ115. Xà Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 116,
+			"name": "SZ116. Hạc Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 117,
+			"name": "SZ117. Hổ Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 118,
+			"name": "SZ118. Hầu Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 119,
+			"name": "SZ119. Tượng Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 120,
+			"name": "SZ120. Ưng Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 121,
+			"name": "SZ121. Câu Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 122,
+			"name": "SZ122. Cương Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 123,
+			"name": "SZ123. Trường Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 124,
+			"name": "SZ124. Nhuyễn Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 125,
+			"name": "SZ125. Liễu Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 126,
+			"name": "SZ126. Thạch Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 127,
+			"name": "SZ127. Đồng Kiếm",
+			"status": 0,
+			"url": "wss://zl19.vltkh5.zagoo.vn:8061/game"
+		}
+	],
+	"Cụm 8": [
+		{
+			"id": 128,
+			"name": "SZ128. Cang Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 129,
+			"name": "SZ129. Thiết Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 130,
+			"name": "SZ130. Ngân Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 131,
+			"name": "SZ131. Tàng Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 132,
+			"name": "SZ132. Danh Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 133,
+			"name": "SZ133. Thần Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 134,
+			"name": "SZ134. Bảo Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 135,
+			"name": "SZ135. Trấn Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 136,
+			"name": "SZ136. Chân Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 137,
+			"name": "SZ137. Phá Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 138,
+			"name": "SZ138. Dương Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 139,
+			"name": "SZ139. Khí Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 140,
+			"name": "SZ140. Ảnh Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 141,
+			"name": "SZ141. Phúc Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 142,
+			"name": "SZ142. Lộc Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 143,
+			"name": "SZ143. Thọ Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 144,
+			"name": "SZ144. Khang Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 145,
+			"name": "SZ145. Ninh Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 146,
+			"name": "SZ146. Quý Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 147,
+			"name": "SZ147. An Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 148,
+			"name": "SZ148. Tài Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 149,
+			"name": "SZ149. Đức Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 150,
+			"name": "SZ150. Hỷ Kiếm",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 151,
+			"name": "SZ151. Hoàng Kim",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 152,
+			"name": "SZ152. Lưu Thuỳ",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		}
+	],
+	"Cụm 9": [
+		{
+			"id": 153,
+			"name": "SZ153. Xuân Mộc",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 154,
+			"name": "SZ154. Thiên Hỏa",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 155,
+			"name": "SZ155. Phương Thổ",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 156,
+			"name": "SZ156. Lưu Kim",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 157,
+			"name": "SZ157. Lạc Thuỷ",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 158,
+			"name": "SZ158. Diệp Mộc",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 159,
+			"name": "SZ159. Liệt Hoả",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 160,
+			"name": "SZ160. Ngự Thổ",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 161,
+			"name": "SZ161. Bái Kim",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 162,
+			"name": "SZ162. Thần Thủy",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 163,
+			"name": "SZ163. Tinh Mộc",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 164,
+			"name": "SZ164. Dương Hỏa",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 165,
+			"name": "SZ165. Khải Thổ",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 166,
+			"name": "SZ166. Bảo Kim",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 167,
+			"name": "SZ167. Vân Thủy",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 168,
+			"name": "SZ168. Uyển Mộc",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 169,
+			"name": "SZ169. Viêm Hỏa",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 170,
+			"name": "SZ170. Mạch Thổ",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 171,
+			"name": "SZ171. Thạch Kim",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 172,
+			"name": "SZ172. Hàn Thủy",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 173,
+			"name": "SZ173. Hoa Mộc",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 174,
+			"name": "SZ174. Ly Hỏa",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 175,
+			"name": "SZ175. Huyền Thổ",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 176,
+			"name": "SZ176. Tụ Kim",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 177,
+			"name": "SZ177. Thượng Thủy",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 178,
+			"name": "SZ178. Tiếp Mộc",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 179,
+			"name": "SZ179. Thánh Hỏa",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 180,
+			"name": "SZ180. Hoài Thổ",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 181,
+			"name": "SZ181. Lạp Kim",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 182,
+			"name": "SZ182. Tuyền Thủy",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 183,
+			"name": "SZ183. Bàn Mộc",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 184,
+			"name": "SZ184. Diệu Hỏa",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:6061/game"
+		}
+	],
+	"Cụm 10": [
+		{
+			"id": 185,
+			"name": "SZ185. Tịnh Thổ",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 186,
+			"name": "SZ186. Bạch Kim",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 187,
+			"name": "SZ187. Nhược Thủy",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 188,
+			"name": "SZ188. Thảo Mộc",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 189,
+			"name": "SZ189. Diệm Hỏa",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 190,
+			"name": "SZ190. Trung Thổ",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 191,
+			"name": "SZ191. Vĩnh Kim",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 192,
+			"name": "SZ192. Hồng Thủy",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 193,
+			"name": "SZ193. Cổ Mộc",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 194,
+			"name": "SZ194. Chân Hỏa",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 195,
+			"name": "SZ195. Trạch Thổ",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 196,
+			"name": "SZ196. Trọng Kim",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 197,
+			"name": "SZ197. Băng Thủy",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 198,
+			"name": "SZ198. Tú Mộc",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 199,
+			"name": "SZ199. Ngự Hỏa",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 200,
+			"name": "SZ200. Sa Thổ",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 201,
+			"name": "SZ201. Phong Hỏa",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		}
+	],
+	"Cụm 11": [
+		{
+			"id": 202,
+			"name": "SZ202. Lưu Thủy",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 203,
+			"name": "SZ203. Hổ Cước",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 204,
+			"name": "SZ204. Xà Quyền",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 205,
+			"name": "SZ205. Sư Cước",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 206,
+			"name": "SZ206. Hùng Quyền",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 207,
+			"name": "SZ207. Ưng Cước",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 208,
+			"name": "SZ208. Hạc Quyền",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 209,
+			"name": "SZ209. Hầu Cước",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 210,
+			"name": "SZ210. Lang Quyền",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 211,
+			"name": "SZ211. Yến Cước",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 212,
+			"name": "SZ212. Hồng Quyền",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 213,
+			"name": "SZ213. Điện Cước",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 214,
+			"name": "SZ214. Xuân Quyền",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 215,
+			"name": "SZ215. Tảo Cước",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 216,
+			"name": "SZ216. Nam Quyền",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 217,
+			"name": "SZ217. Đăng Cước",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 218,
+			"name": "SZ218. Mai Quyền",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 219,
+			"name": "SZ219. Thích Cước",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 220,
+			"name": "SZ220. Vĩnh Quyền",
+			"status": 0,
+			"url": "wss://zl10.vltkh5.zagoo.vn:8061/game"
+		}
+	],
+	"Cụm 12": [
+		{
+			"id": 221,
+			"name": "SZ221. Hợp Cước",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 222,
+			"name": "SZ222. Thiên Quyền",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 223,
+			"name": "SZ223. Địa Cước",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 224,
+			"name": "SZ224. Thần Quyền",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 225,
+			"name": "SZ225. Quỷ Cước",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 226,
+			"name": "SZ226. Trường Quyền",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 227,
+			"name": "SZ227 Trốc Cước",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 228,
+			"name": "SZ228 Giáng Quyền",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 229,
+			"name": "SZ229 Phi Cước",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 230,
+			"name": "SZ230 Đảo Quyền",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 231,
+			"name": "SZ231 Sơn Cước",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 232,
+			"name": "SZ232 Bạt Quyền",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 233,
+			"name": "SZ233 Bạch Nhật",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 234,
+			"name": "SZ234 Ảnh Nguyệt",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 235,
+			"name": "SZ235 Bích Nhật",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 236,
+			"name": "SZ236 Bế Nguyệt",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 237,
+			"name": "SZ237 Cát Nguyệt",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 238,
+			"name": "SZ238 Bộ Nguyệt",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 239,
+			"name": "SZ239 Chính Nhật",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 240,
+			"name": "SZ240 Cao Nguyệt",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 241,
+			"name": "SZ241 Đăng Nhật",
+			"status": 0,
+			"url": "wss://zl9.vltkh5.zagoo.vn:9061/game"
+		}
+	],
+	"Cụm 13": [
+		{
+			"id": 242,
+			"name": "SZ242 Dạ Nguyệt",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 243,
+			"name": "SZ243 Đoan Nhật",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 244,
+			"name": "SZ244 Đại Nguyệt",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 245,
+			"name": "SZ245 Du Nhật",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 246,
+			"name": "SZ246 Đạp Nguyệt",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 247,
+			"name": "SZ247 Dương Nhật",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 248,
+			"name": "SZ248 Đề Nguyệt",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 249,
+			"name": "SZ249 Hạ Nhật",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 250,
+			"name": "SZ250 Di Nguyệt",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 251,
+			"name": "SZ251 Hoàng Nhật",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 252,
+			"name": "SZ252 Hàn Nguyệt",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 253,
+			"name": "SZ253 Hồng Nhật",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 254,
+			"name": "SZ254 Lãnh Nguyệt",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 255,
+			"name": "SZ255 Khang Nhật",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 256,
+			"name": "SZ256 Lộng Nguyệt",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 257,
+			"name": "SZ257 Kim Nhật",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 258,
+			"name": "SZ258 Lương Nguyệt",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 259,
+			"name": "SZ259 Lạc Nhật",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 260,
+			"name": "SZ260 Minh Nguyệt",
+			"status": 0,
+			"url": "wss://zl16.vltkh5.zagoo.vn:8061/game"
+		}
+	],
+	"Cụm 14": [
+		{
+			"id": 261,
+			"name": "SZ261 Lai Nhật",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 262,
+			"name": "SZ262 Ngân Nguyệt",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 263,
+			"name": "SZ263 Lạp Nhật",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 264,
+			"name": "SZ264 Phong Nguyệt",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 265,
+			"name": "SZ265 Liệt Nhật",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 266,
+			"name": "SZ266 Quế Nhật",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 267,
+			"name": "SZ267 Quang Nhật",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 268,
+			"name": "SZ268 Tâm Nguyệt",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 269,
+			"name": "SZ269 Quốc Nhật",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 270,
+			"name": "SZ270 Kinh Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 271,
+			"name": "SZ271 Động Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 272,
+			"name": "SZ272 Đông Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		}
+	],
+	"Cụm 15": [
+		{
+			"id": 273,
+			"name": "SZ273 Băng Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 274,
+			"name": "SZ274 Hoan Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 275,
+			"name": "SZ275 Hỉ Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 276,
+			"name": "SZ276 Nghịch Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 277,
+			"name": "SZ277 Diệt Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 278,
+			"name": "SZ278 Nam Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 279,
+			"name": "SZ279 Bắc Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 280,
+			"name": "SZ280 Động Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 281,
+			"name": "SZ281 Phúc Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 282,
+			"name": "SZ282 Hoàng Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 283,
+			"name": "SZ283 Kiến Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 284,
+			"name": "SZ284 Tài Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 285,
+			"name": "SZ285 Bảo Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 286,
+			"name": "SZ286 Xung Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 287,
+			"name": "SZ287 Đại Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 288,
+			"name": "SZ288 Đỉnh Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 289,
+			"name": "SZ289 Lập Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 290,
+			"name": "SZ290 Âm Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		}
+	],
+	"Cụm 16": [
+		{
+			"id": 291,
+			"name": "SZ291 Tào Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 292,
+			"name": "SZ292 Vân Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 293,
+			"name": "SZ293 Phong Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 294,
+			"name": "SZ294 Bạch Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 295,
+			"name": "SZ295 Tuyết Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 296,
+			"name": "SZ296 Kim Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 297,
+			"name": "SZ297 Cát Địa",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 298,
+			"name": "SZ298 Viêm Thiên",
+			"status": 0,
+			"url": "wss://zl11.vltkh5.zagoo.vn:6061/game"
+		}
+	],
+	"Cụm 17": [
+		{
+			"id": 299,
+			"name": "SZ299 Thập Địa",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 300,
+			"name": "SZ300 Bổ Thiên",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 301,
+			"name": "SZ301 Cao Địa",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 302,
+			"name": "SZ302 Tạc Thiên",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 303,
+			"name": "SZ303 Mạch Địa",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 304,
+			"name": "SZ304 Giang Thiên",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 305,
+			"name": "SZ305 Phác Địa",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 306,
+			"name": "SZ306 Phổ Thiên",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 307,
+			"name": "SZ307 Thánh Địa",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 308,
+			"name": "SZ308 Cách Thiên",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 309,
+			"name": "SZ309 Lâm Địa",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 310,
+			"name": "SZ310. Hạ Thiên",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		}
+	],
+	"Cụm 18": [
+		{
+			"id": 311,
+			"name": "SZ311. Cảnh Địa",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 312,
+			"name": "SZ312. Triều Thiên",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 313,
+			"name": "SZ313. Long Địa",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 314,
+			"name": "SZ314. Tề Thiên",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 315,
+			"name": "SZ315. Tuyệt Địa",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 316,
+			"name": "SZ316. Tạo Thiên",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 317,
+			"name": "SZ317. Tháp Địa",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 318,
+			"name": "SZ318. Lôi Thiên",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 319,
+			"name": "SZ319. Thục Địa",
+			"status": 0,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 320,
+			"name": "SZ320. Xuân Phong",
+			"status": 2,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 321,
+			"name": "SZ321. Bạc Vân",
+			"status": 2,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 322,
+			"name": "SZ322. Ảnh Phong",
+			"status": 2,
+			"url": "wss://zl18.vltkh5.zagoo.vn:7061/game"
+		}
+	],
+	"Cụm 19": [
+		{
+			"id": 323,
+			"name": "SZ323. Bạch Vân",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 324,
+			"name": "SZ324. Bắc Phong",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 325,
+			"name": "SZ325. Cảnh Vân",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 326,
+			"name": "SZ326. Bạo Phong",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 327,
+			"name": "SZ327. Chiến Vân",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 328,
+			"name": "SZ328. Biệt Phong",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 329,
+			"name": "SZ329. Đằng Vân",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 330,
+			"name": "SZ330. Chấn Phong",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 331,
+			"name": "SZ331. Hành Vân",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 332,
+			"name": "SZ332. Cổ Phong",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 333,
+			"name": "SZ333. Khánh Vân",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 334,
+			"name": "SZ334. Lăng Vân",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 335,
+			"name": "SZ335. Cuồng phong",
+			"status": 2,
+			"url": "wss://zl19.vltkh5.zagoo.vn:6061/game"
+		}
+	],
+	"Cụm 20": [
+		{
+			"id": 336,
+			"name": "SZ336. Long Vân",
+			"status": 2,
+			"url": "wss://zl11.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 337,
+			"name": "SZ337. Đại Phong",
+			"status": 2,
+			"url": "wss://zl11.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 338,
+			"name": "SZ338. Hạo Phong",
+			"status": 2,
+			"url": "wss://zl11.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 339,
+			"name": "SZ339. Thiên Vân",
+			"status": 2,
+			"url": "wss://zl11.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 340,
+			"name": "SZ340. Huyền Phong",
+			"status": 2,
+			"url": "wss://zl11.vltkh5.zagoo.vn:9061/game"
+		}
+	],
+	"Cụm 21": [
+		{
+			"id": 341,
+			"name": "SZ341. Thanh Vân",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 342,
+			"name": "SZ342. Ngọc Phong",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 343,
+			"name": "SZ343. Phi Vân",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 344,
+			"name": "SZ344. Địa Phong",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 345,
+			"name": "SZ345. Hải Vân",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 346,
+			"name": "SZ346. Trường Phong",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 347,
+			"name": "SZ347. Liệt Vân",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 348,
+			"name": "SZ348. Phong Vũ",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 349,
+			"name": "SZ349. Hoàng Vân",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 350,
+			"name": "SZ350. Tuyết Phong",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		}
+	],
+	"Cụm 22": [
+		{
+			"id": 351,
+			"name": "SZ351. Quang Vân",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 352,
+			"name": "SZ352. Lôi Phong",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 353,
+			"name": "SZ353. Vũ Vân",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 354,
+			"name": "SZ354. Linh Phong",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 355,
+			"name": "SZ355. Phượng Vân",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 356,
+			"name": "SZ356. Lạc Phong",
+			"status": 2,
+			"url": "wss://zl17.vltkh5.zagoo.vn:7061/game"
+		}
+	],
+	"Cụm 23": [
+		{
+			"id": 357,
+			"name": "SZ357. Hàn Vân",
+			"status": 2,
+			"url": "wss://zl1.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 358,
+			"name": "SZ358. Thủy Phong",
+			"status": 2,
+			"url": "wss://zl1.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 359,
+			"name": "SZ359. Nhật Vân",
+			"status": 2,
+			"url": "wss://zl1.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 360,
+			"name": "SZ360. Kỳ Phong",
+			"status": 2,
+			"url": "wss://zl1.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 361,
+			"name": "SZ361. Thiên Lôi",
+			"status": 2,
+			"url": "wss://zl1.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 362,
+			"name": "SZ362. Phong Bạo",
+			"status": 2,
+			"url": "wss://zl1.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 363,
+			"name": "SZ363. Lưu Phong",
+			"status": 2,
+			"url": "wss://zl1.vltkh5.zagoo.vn:7061/game"
+		}
+	],
+	"Cụm 24": [
+		{
+			"id": 364,
+			"name": "SZ364. Tinh Vân",
+			"status": 2,
+			"url": "wss://zl18.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 365,
+			"name": "SZ365. Địa Lôi",
+			"status": 2,
+			"url": "wss://zl18.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 366,
+			"name": "SZ366. Âm Phong",
+			"status": 2,
+			"url": "wss://zl18.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 367,
+			"name": "SZ367. Hỏa Vân",
+			"status": 2,
+			"url": "wss://zl18.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 368,
+			"name": "SZ368. Bạch Phong",
+			"status": 2,
+			"url": "wss://zl18.vltkh5.zagoo.vn:8061/game"
+		}
+	],
+	"Cụm 25": [
+		{
+			"id": 369,
+			"name": "SZ369. Hồng Vân",
+			"status": 2,
+			"url": "wss://zl2.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 370,
+			"name": "SZ370. Viêm Phong",
+			"status": 2,
+			"url": "wss://zl2.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 371,
+			"name": "SZ371. Nam Vân",
+			"status": 2,
+			"url": "wss://zl2.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 372,
+			"name": "SZ372. Bắc Phong",
+			"status": 2,
+			"url": "wss://zl2.vltkh5.zagoo.vn:9061/game"
+		},
+		{
+			"id": 373,
+			"name": "SZ373. Thánh Vân",
+			"status": 2,
+			"url": "wss://zl2.vltkh5.zagoo.vn:9061/game"
+		}
+	],
+	"Cụm 26": [
+		{
+			"id": 374,
+			"name": "SZ374. U Phong",
+			"status": 2,
+			"url": "wss://zl10.vltkh5.zagoo.vn:7061/game"
+		},
+		{
+			"id": 375,
+			"name": "SZ375. Lục Vân",
+			"status": 2,
+			"url": "wss://zl10.vltkh5.zagoo.vn:7061/game"
+		}
+	],
+	"Cụm 27": [
+		{
+			"id": 376,
+			"name": "SZ376. Trấn Phong",
+			"status": 2,
+			"url": "wss://zl8.vltkh5.zagoo.vn:8061/game"
+		},
+		{
+			"id": 377,
+			"name": "SZ377. Linh Vân",
+			"status": 2,
+			"url": "wss://zl8.vltkh5.zagoo.vn:8061/game"
+		}
+	],
+	"Cụm 28": [
+		{
+			"id": 378,
+			"name": "SZ378. Tằng Vân",
+			"status": 2,
+			"url": "wss://zl64.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 379,
+			"name": "SZ379. Thần Phong",
+			"status": 1,
+			"url": "wss://zl64.vltkh5.zagoo.vn:6061/game"
+		},
+		{
+			"id": 380,
+			"name": "SZ380. Ngân Đao",
+			"status": 1,
+			"url": "wss://zl64.vltkh5.zagoo.vn:6061/game"
+		}
+	]
+}

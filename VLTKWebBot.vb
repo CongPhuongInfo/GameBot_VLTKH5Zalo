@@ -85,7 +85,7 @@ Public Class VLTKWebBotForm
 
     Public Sub New()
         Me.Text = "VLTK Web Bot (WebView2)"
-        Me.Size = New System.Drawing.Size(1180, 900)
+        Me.Size = New System.Drawing.Size(1340, 1090)
         Me.StartPosition = FormStartPosition.CenterScreen
         Me.FormBorderStyle = FormBorderStyle.Sizable
         BuildUI()
@@ -107,18 +107,20 @@ Public Class VLTKWebBotForm
         btnStart = New Button() With {.Text = "START", .Location = New System.Drawing.Point(890, y - 1), .Size = New System.Drawing.Size(90, 26),
                                        .BackColor = Color.FromArgb(60, 140, 60), .ForeColor = Color.White}
         AddHandler btnStart.Click, AddressOf OnStartStopClick
+        Dim btnDebugSave As New Button() With {.Text = "Debug: Luu anh crop", .Location = New System.Drawing.Point(1080, y - 1), .Size = New System.Drawing.Size(150, 26)}
+        AddHandler btnDebugSave.Click, AddressOf OnDebugSaveClick
         lblStatus = New Label() With {.Text = "[chua ket noi]", .Location = New System.Drawing.Point(990, y + 4), .Size = New System.Drawing.Size(180, 18)}
-        Me.Controls.AddRange({lblUrl, txtUrl, btnGo, btnStart, lblStatus})
+        Me.Controls.AddRange({lblUrl, txtUrl, btnGo, btnStart, btnDebugSave, lblStatus})
         y += 32
 
         ' ── WebView2 control ───────────────────────────────────────
-        wv = New WebView2() With {.Location = New System.Drawing.Point(8, y), .Size = New System.Drawing.Size(800, 460)}
+        wv = New WebView2() With {.Location = New System.Drawing.Point(8, y), .Size = New System.Drawing.Size(950, 560)}
         Me.Controls.Add(wv)
 
         ' ── Panel ben phai: Vung chup (Pick) ──────────────────────
         Dim grpPick As New GroupBox() With {.Text = "Vung chup (X, Y, W, H)  [toa do trong WebView2]",
-                                             .Location = New System.Drawing.Point(816, y),
-                                             .Size = New System.Drawing.Size(354, 460),
+                                             .Location = New System.Drawing.Point(966, y),
+                                             .Size = New System.Drawing.Size(354, 560),
                                              .ForeColor = Color.FromArgb(140, 130, 100)}
         Me.Controls.Add(grpPick)
         Dim py As Integer = 20
@@ -142,12 +144,12 @@ Public Class VLTKWebBotForm
                                           .ForeColor = Color.Gray, .Font = New Font("Segoe UI", 7.5)}
         grpPick.Controls.Add(lblNote)
 
-        y += 468
+        y += 568
 
         ' ── Chi so nhan vat ────────────────────────────────────────
         Dim grpStat As New GroupBox() With {.Text = "Chi so nhan vat",
                                              .Location = New System.Drawing.Point(8, y),
-                                             .Size = New System.Drawing.Size(1162, 106),
+                                             .Size = New System.Drawing.Size(1312, 106),
                                              .ForeColor = Color.FromArgb(140, 130, 100)}
         Me.Controls.Add(grpStat)
         AddStatRow(grpStat, "HP", 8, 16, Color.FromArgb(220, 60, 60), pbHp, lblHpVal, lblHpNum)
@@ -170,7 +172,7 @@ Public Class VLTKWebBotForm
         ' ── Auto Combat ────────────────────────────────────────────
         Dim grpAuto As New GroupBox() With {.Text = "Auto Combat",
                                              .Location = New System.Drawing.Point(8, y),
-                                             .Size = New System.Drawing.Size(1162, 130),
+                                             .Size = New System.Drawing.Size(1312, 130),
                                              .ForeColor = Color.FromArgb(140, 130, 100)}
         Me.Controls.Add(grpAuto)
 
@@ -195,11 +197,11 @@ Public Class VLTKWebBotForm
         y += 138
 
         ' ── Log ─────────────────────────────────────────────────────
-        Dim grpLog As New GroupBox() With {.Text = "Log", .Location = New System.Drawing.Point(8, y), .Size = New System.Drawing.Size(1162, 140),
+        Dim grpLog As New GroupBox() With {.Text = "Log", .Location = New System.Drawing.Point(8, y), .Size = New System.Drawing.Size(1312, 140),
                                             .ForeColor = Color.FromArgb(140, 130, 100)}
         Me.Controls.Add(grpLog)
         txtLog = New TextBox() With {.Multiline = True, .ScrollBars = ScrollBars.Vertical, .ReadOnly = True,
-                                      .Location = New System.Drawing.Point(8, 20), .Size = New System.Drawing.Size(1146, 108),
+                                      .Location = New System.Drawing.Point(8, 20), .Size = New System.Drawing.Size(1296, 108),
                                       .BackColor = Color.Black, .ForeColor = Color.FromArgb(180, 220, 180), .Font = New Font("Consolas", 8.5)}
         grpLog.Controls.Add(txtLog)
 
@@ -358,16 +360,39 @@ Public Class VLTKWebBotForm
         AddHandler over.MouseUp, Sub(os, me2)
             If me2.Button <> MouseButtons.Left OrElse Not dragging Then Return
             dragging = False
+
+            ' QUAN TRONG: shot (anh chup that) co the co kich thuoc pixel KHAC voi
+            ' over.Width/Height (kich thuoc "logic" cua Panel theo % scaling man hinh
+            ' Windows, vd 125%/150%). Neu khong quy doi, toa do Pick se lech khoi vung
+            ' thuc te dung de crop/OCR trong OnStatTick -> doc ra rong/sai hoan toan
+            ' du overlay hien thi dung vi tri luc keo chon.
+            Dim scaleX As Double = 1.0R
+            Dim scaleY As Double = 1.0R
+            If shot IsNot Nothing AndAlso over.Width > 0 AndAlso over.Height > 0 Then
+                scaleX = shot.Width / CDbl(over.Width)
+                scaleY = shot.Height / CDbl(over.Height)
+            End If
+
             If isPoint Then
+                ' Diem click Auto-Attack di qua CDP (Input.dispatchMouseEvent), khong phai
+                ' qua CropSafe/OCR, nen giu nguyen toa do "logic" cua khung WebView2
+                ' (khong nhan voi scaleX/scaleY) - khac voi vung Pick chi so ben duoi.
                 _atkPoint = me2.Location
                 lblAtkPoint.Text = "(" & _atkPoint.X & ", " & _atkPoint.Y & ")"
                 Log("[Pick] Diem Auto-Attack = " & lblAtkPoint.Text)
                 ClosePickOverlay()
             Else
                 selRect = MakeRect(startPt, me2.Location)
+                Dim scaledRect As New Rectangle(
+                    CInt(selRect.X * scaleX), CInt(selRect.Y * scaleY),
+                    CInt(selRect.Width * scaleX), CInt(selRect.Height * scaleY))
                 ClosePickOverlay()
                 If selRect.Width > 4 AndAlso selRect.Height > 4 Then
-                    ApplyPick(mode, selRect)
+                    If Math.Abs(scaleX - 1.0R) > 0.01R OrElse Math.Abs(scaleY - 1.0R) > 0.01R Then
+                        Log("[Pick] Da quy doi DPI: scaleX=" & scaleX.ToString("0.00") & " scaleY=" & scaleY.ToString("0.00") &
+                            " (raw=" & selRect.X & "," & selRect.Y & "," & selRect.Width & "," & selRect.Height & ")")
+                    End If
+                    ApplyPick(mode, scaledRect)
                 End If
             End If
         End Sub
@@ -514,40 +539,61 @@ Public Class VLTKWebBotForm
         End Try
     End Sub
 
-    Private Function OcrFromBmp(bmp As Bitmap, numbersOnly As Boolean) As String
+    Private Function OcrFromBmp(bmp As Bitmap, numbersOnly As Boolean, Optional label As String = "") As String
         If _ocrEngine Is Nothing OrElse bmp Is Nothing Then Return ""
         Try
-            ' Vung Pick cho Vang/V.khoa/Bac/HP thuong rat nho (cao 9-15px) nen chu bi
-            ' mo/rang cua khi OCR truc tiep. Xu ly qua 2 buoc de tang do chinh xac:
-            '  1) Phong to bang noi suy chat luong cao (HighQualityBicubic) thay vi
-            '     phong to "tho" mac dinh cua constructor Bitmap(bmp, w, h).
-            '  2) Nhi phan hoa (den/trang) theo nguong sang trung binh cua vung, giup
-            '     Tesseract tach chu khoi nen mau/icon phia sau tot hon.
-            Dim scaleFactor As Integer = If(bmp.Height < 20, 5, 3)
-            Dim scaled As New Bitmap(bmp.Width * scaleFactor, bmp.Height * scaleFactor)
-            Using g As Graphics = Graphics.FromImage(scaled)
-                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic
-                g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality
-                g.DrawImage(bmp, New Rectangle(0, 0, scaled.Width, scaled.Height))
-            End Using
+            ' Vung Pick cho Vang/V.khoa/Bac/HP thuong rat nho (cao 9-18px) nen chu bi
+            ' mo/rang cua khi OCR truc tiep. Xu ly qua 3 buoc de tang do chinh xac:
+            '  1) Them vien nen quanh anh - Tesseract doc kem han neu chu dinh sat
+            '     mep anh (khong co khoang trong xung quanh).
+            '  2) Phong to bang noi suy chat luong cao (HighQualityBicubic).
+            '  3) Gian tuong phan MEM (khong ep den/trang cung) - giu lai do mo
+            '     rang cua (anti-alias) cua chu, vi nhi phan hoa cung de lam MAT
+            '     luon net chu manh khi anh qua nho (da thu va bi mat chu).
+            Using padded As Bitmap = PadBitmap(bmp, 4)
+                Dim scaleFactor As Integer = If(padded.Height < 20, 10, If(padded.Height < 30, 8, 4))
+                Dim scaled As New Bitmap(padded.Width * scaleFactor, padded.Height * scaleFactor)
+                Using g As Graphics = Graphics.FromImage(scaled)
+                    g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic
+                    g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality
+                    g.DrawImage(padded, New Rectangle(0, 0, scaled.Width, scaled.Height))
+                End Using
 
-            BinarizeInPlace(scaled)
+                StretchContrastInPlace(scaled)
 
-            Using ms As New MemoryStream()
-                scaled.Save(ms, System.Drawing.Imaging.ImageFormat.Png)
-                scaled.Dispose()
-                ms.Position = 0
-                Using pix As Pix = Pix.LoadFromMemory(ms.ToArray())
-                    If numbersOnly Then
-                        _ocrEngine.SetVariable("tessedit_char_whitelist", "0123456789,./() ")
-                    Else
-                        _ocrEngine.SetVariable("tessedit_char_whitelist", "")
-                    End If
-                    Dim psm As PageSegMode = If(numbersOnly, PageSegMode.SingleWord, PageSegMode.SingleLine)
-                    Using page As Page = _ocrEngine.Process(pix, psm)
-                        Dim raw As String = page.GetText()
-                        If raw Is Nothing Then Return ""
+                Using ms As New MemoryStream()
+                    scaled.Save(ms, System.Drawing.Imaging.ImageFormat.Png)
+                    scaled.Dispose()
+                    ms.Position = 0
+                    Using pix As Pix = Pix.LoadFromMemory(ms.ToArray())
+                        If numbersOnly Then
+                            _ocrEngine.SetVariable("tessedit_char_whitelist", "0123456789,./() ")
+                        Else
+                            _ocrEngine.SetVariable("tessedit_char_whitelist", "")
+                        End If
+                        ' PSM SingleWord (8) bi crash "Arithmetic operation resulted in an overflow"
+                        ' tren nhung anh qua dep/ngang (vd EXP rong 276px cao 14px). Doi sang
+                        ' RawLine (13) - bo qua buoc phan tich layout cua Tesseract, on dinh hon
+                        ' nhieu cho dai chu so mong bi cat sat nhu the nay.
+                        Dim psm As PageSegMode = If(numbersOnly, PageSegMode.RawLine, PageSegMode.SingleLine)
+                        Dim raw As String = ""
+                        Try
+                            Using page As Page = _ocrEngine.Process(pix, psm)
+                                raw = page.GetText()
+                            End Using
+                        Catch exOcr As Exception
+                            ' Fallback: neu RawLine van loi voi anh nao do, thu lai bang SingleLine
+                            ' truoc khi bo cuoc hoan toan.
+                            If label <> "" Then Log("[OCR-debug] " & label & " RawLine loi (" & exOcr.Message & "), thu lai SingleLine")
+                            Using page2 As Page = _ocrEngine.Process(pix, PageSegMode.SingleLine)
+                                raw = page2.GetText()
+                            End Using
+                        End Try
+                        If raw Is Nothing Then raw = ""
                         raw = raw.Trim()
+                        If label <> "" Then
+                            Log("[OCR-debug] " & label & " raw='" & raw & "'")
+                        End If
                         If Not numbersOnly Then Return raw
                         Dim sb As New System.Text.StringBuilder()
                         For Each c As Char In raw
@@ -560,40 +606,65 @@ Public Class VLTKWebBotForm
                 End Using
             End Using
         Catch ex As Exception
+            If label <> "" Then Log("[OCR-debug] " & label & " loi: " & ex.Message)
             Return ""
         End Try
     End Function
 
-    ' Nhi phan hoa anh ve den/trang theo nguong sang trung binh - giup OCR tach
-    ' chu khoi nen mau/icon phia sau ro rang hon thay vi giu nguyen mau goc.
-    Private Sub BinarizeInPlace(bmp As Bitmap)
+    ' Them vien nen quanh anh truoc khi OCR - mau nen uoc luong tu trung binh 4 goc
+    ' anh goc (thuong la nen, khong phai chu).
+    Private Function PadBitmap(src As Bitmap, pad As Integer) As Bitmap
+        Dim c1 As Color = src.GetPixel(0, 0)
+        Dim c2 As Color = src.GetPixel(src.Width - 1, 0)
+        Dim c3 As Color = src.GetPixel(0, src.Height - 1)
+        Dim c4 As Color = src.GetPixel(src.Width - 1, src.Height - 1)
+        Dim bg As Color = Color.FromArgb(
+            CInt((c1.R + c2.R + c3.R + c4.R) / 4),
+            CInt((c1.G + c2.G + c3.G + c4.G) / 4),
+            CInt((c1.B + c2.B + c3.B + c4.B) / 4))
+        Dim dst As New Bitmap(src.Width + pad * 2, src.Height + pad * 2)
+        Using g As Graphics = Graphics.FromImage(dst)
+            g.Clear(bg)
+            g.DrawImageUnscaled(src, pad, pad)
+        End Using
+        Return dst
+    End Function
+
+    ' Gian tuong phan ve grayscale theo min/max do sang thuc te cua vung - KHONG
+    ' ep cung ve 0/255 nhu nhi phan hoa, nen van giu duoc net chu mo (anti-alias)
+    ' ma OCR (dac biet la mo hinh LSTM) doc tot hon la anh den/trang thuan.
+    Private Sub StretchContrastInPlace(bmp As Bitmap)
         Dim rect As New Rectangle(0, 0, bmp.Width, bmp.Height)
         Dim bd As BitmapData = bmp.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb)
         Dim len As Integer = bd.Stride * bmp.Height
         Dim buf(len - 1) As Byte
         Marshal.Copy(bd.Scan0, buf, 0, len)
 
-        ' Tinh do sang trung binh toan vung de lam nguong
-        Dim total As Long = 0
-        Dim count As Integer = 0
+        Dim minLum As Integer = 255
+        Dim maxLum As Integer = 0
         For y As Integer = 0 To bmp.Height - 1
             Dim rowStart As Integer = y * bd.Stride
             For x As Integer = 0 To bmp.Width - 1
                 Dim i As Integer = rowStart + x * 4
-                total += CInt(buf(i)) + CInt(buf(i + 1)) + CInt(buf(i + 2))
-                count += 1
+                Dim lum As Integer = (CInt(buf(i)) + CInt(buf(i + 1)) + CInt(buf(i + 2))) \ 3
+                If lum < minLum Then minLum = lum
+                If lum > maxLum Then maxLum = lum
             Next
         Next
-        Dim avg As Integer = CInt(total / (count * 3))
-        ' Nguong lech nhe so voi trung binh de bat chu (thuong sang hoac toi hon nen)
-        Dim threshold As Integer = avg
+
+        If maxLum - minLum < 15 Then
+            bmp.UnlockBits(bd)
+            Return ' anh qua "phang" (khong co tuong phan) - giu nguyen, tranh chia cho so gan 0
+        End If
 
         For y As Integer = 0 To bmp.Height - 1
             Dim rowStart As Integer = y * bd.Stride
             For x As Integer = 0 To bmp.Width - 1
                 Dim i As Integer = rowStart + x * 4
                 Dim lum As Integer = (CInt(buf(i)) + CInt(buf(i + 1)) + CInt(buf(i + 2))) \ 3
-                Dim v As Byte = If(lum >= threshold, CByte(255), CByte(0))
+                Dim stretched As Integer = CInt((lum - minLum) * 255.0 / (maxLum - minLum))
+                stretched = Math.Max(0, Math.Min(255, stretched))
+                Dim v As Byte = CByte(stretched)
                 buf(i) = v : buf(i + 1) = v : buf(i + 2) = v
             Next
         Next
@@ -631,6 +702,49 @@ Public Class VLTKWebBotForm
     End Function
 #End Region
 
+#Region "Debug Save (xem truc tiep anh da crop)"
+    Private Async Sub OnDebugSaveClick(s As Object, e As EventArgs)
+        If Not _coreReady OrElse wv.CoreWebView2 Is Nothing Then
+            Log("[Debug] WebView2 chua san sang.")
+            Return
+        End If
+        Dim full As Bitmap = Await CaptureFull()
+        If full Is Nothing Then
+            Log("[Debug] Khong chup duoc anh.")
+            Return
+        End If
+        Try
+            Dim dir As String = Path.Combine(Application.StartupPath, "debug_pick")
+            Directory.CreateDirectory(dir)
+            full.Save(Path.Combine(dir, "full.png"), System.Drawing.Imaging.ImageFormat.Png)
+
+            SaveCropDebug(dir, "hp", full, txtHpX, txtHpY, txtHpW, txtHpH)
+            SaveCropDebug(dir, "vang", full, txtVangX, txtVangY, txtVangW, txtVangH)
+            SaveCropDebug(dir, "vkhoa", full, txtVkhoaX, txtVkhoaY, txtVkhoaW, txtVkhoaH)
+            SaveCropDebug(dir, "bac", full, txtBacX, txtBacY, txtBacW, txtBacH)
+            SaveCropDebug(dir, "exp", full, txtExpX, txtExpY, txtExpW, txtExpH)
+            SaveCropDebug(dir, "coord", full, txtCoordX, txtCoordY, txtCoordW, txtCoordH)
+            SaveCropDebug(dir, "map", full, txtMapX, txtMapY, txtMapW, txtMapH)
+
+            Log("[Debug] Da luu anh vao: " & dir & "  (full.png + hp/vang/vkhoa/bac/exp/coord/map .png)")
+            Log("[Debug] Mo thu muc do de xem tung anh crop co trung dung con so khong.")
+        Catch ex As Exception
+            Log("[Debug] Loi luu anh: " & ex.Message)
+        Finally
+            full.Dispose()
+        End Try
+    End Sub
+
+    Private Sub SaveCropDebug(dir As String, name As String, full As Bitmap,
+                               tx As TextBox, ty As TextBox, tw As TextBox, th As TextBox)
+        Using crop As Bitmap = CropSafe(full, ParseInt(tx.Text), ParseInt(ty.Text), ParseInt(tw.Text), ParseInt(th.Text))
+            If crop IsNot Nothing Then
+                crop.Save(Path.Combine(dir, name & ".png"), System.Drawing.Imaging.ImageFormat.Png)
+            End If
+        End Using
+    End Sub
+#End Region
+
 #Region "Timers - Stat & Auto Combat"
     Private Async Sub OnStatTick(s As Object, e As EventArgs)
         If Not _running Then Return
@@ -661,19 +775,19 @@ Public Class VLTKWebBotForm
             _ocrStatCounter = (_ocrStatCounter + 1) Mod 3
             If _ocrStatCounter = 0 Then
                 Using hpCrop2 As Bitmap = CropSafe(full, ParseInt(txtHpX.Text), ParseInt(txtHpY.Text), ParseInt(txtHpW.Text), ParseInt(txtHpH.Text))
-                    lblHpNum.Text = OcrFromBmp(hpCrop2, True)
+                    lblHpNum.Text = OcrFromBmp(hpCrop2, True, "HP-so")
                 End Using
                 Using expCrop2 As Bitmap = CropSafe(full, ParseInt(txtExpX.Text), ParseInt(txtExpY.Text), ParseInt(txtExpW.Text), ParseInt(txtExpH.Text))
-                    lblExpNum.Text = OcrFromBmp(expCrop2, True)
+                    lblExpNum.Text = OcrFromBmp(expCrop2, True, "EXP-so")
                 End Using
                 Using vangCrop As Bitmap = CropSafe(full, ParseInt(txtVangX.Text), ParseInt(txtVangY.Text), ParseInt(txtVangW.Text), ParseInt(txtVangH.Text))
-                    lblVangVal.Text = OcrFromBmp(vangCrop, True)
+                    lblVangVal.Text = OcrFromBmp(vangCrop, True, "Vang")
                 End Using
                 Using vkhoaCrop As Bitmap = CropSafe(full, ParseInt(txtVkhoaX.Text), ParseInt(txtVkhoaY.Text), ParseInt(txtVkhoaW.Text), ParseInt(txtVkhoaH.Text))
-                    lblVkhoaVal.Text = OcrFromBmp(vkhoaCrop, True)
+                    lblVkhoaVal.Text = OcrFromBmp(vkhoaCrop, True, "Vkhoa")
                 End Using
                 Using bacCrop As Bitmap = CropSafe(full, ParseInt(txtBacX.Text), ParseInt(txtBacY.Text), ParseInt(txtBacW.Text), ParseInt(txtBacH.Text))
-                    lblBacVal.Text = OcrFromBmp(bacCrop, True)
+                    lblBacVal.Text = OcrFromBmp(bacCrop, True, "Bac")
                 End Using
             End If
         End If

@@ -15,7 +15,7 @@ Imports System.Reflection
 <Assembly: System.Reflection.AssemblyCompanyAttribute("VLTKWebBot"),  _
  Assembly: System.Reflection.AssemblyConfigurationAttribute("Release"),  _
  Assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0"),  _
- Assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0"),  _
+ Assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bebea36c76bcf0ae253c2c57ecc64f3453d767f3"),  _
  Assembly: System.Reflection.AssemblyProductAttribute("VLTKWebBot"),  _
  Assembly: System.Reflection.AssemblyTitleAttribute("VLTKWebBot"),  _
  Assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0"),  _
