@@ -4,45 +4,37 @@ Imports System.Drawing
 Imports System.Drawing.Imaging
 Imports System.IO
 Imports System.Runtime.InteropServices
-Imports System.Text.Json
-Imports System.Text.Json.Serialization
 Imports System.Threading.Tasks
 Imports System.Windows.Forms
-Imports Microsoft.Web.WebView2.Core
-Imports Microsoft.Web.WebView2.WinForms
 Imports Tesseract
 
 ' ============================================================================
 '  VLTKWebBot - Bot cho webgame VLTK chay trong trinh duyet (HTML5/Canvas)
-'  Khac voi VLTK1Bot/VLTK2Bot (attach vao process desktop qua Win32 API),
-'  ban nay NHUNG thang WebView2 (Edge/Chromium) truc tiep vao form, nen:
-'   - Khong can FindWindow/PostMessage/BitBlt tu cua so ngoai
-'   - Chup anh qua CoreWebView2.CapturePreviewAsync (khong can window active)
-'   - Click/phim gui qua Chrome DevTools Protocol (CDP) -> tin cay hon SendKeys
-'   - Toan bo await chay tren UI thread cua WinForms -> KHONG can Invoke() nhu
-'     ban cu (vi khong dung Thread rieng), don gian hoa rat nhieu code.
+'
+'  Ban nay TACH LAM 2 CUA SO:
+'   - GameForm (GameForm.vb): chi chua khung WebView2, co the resize/phong to
+'     thoai mai -> Pick vung chup de va chinh xac hon nhieu.
+'   - VLTKWebBotForm (file nay): panel cau hinh Pick / chi so nhan vat /
+'     Auto Combat / Log. KHONG con dong nao dung truc tiep WebView2 - moi
+'     thao tac (chup anh, click CDP, Pick vung) deu goi qua ham cong khai
+'     cua GameForm (_game.CaptureFullAsync/_game.CdpClickAt/_game.PickRegionAsync...).
+'
+'  Ngoai ra bo sung ham loc theo MAU CHU (ColorKeyContrastInPlace) thay cho
+'  StretchContrastInPlace cu - xem chi tiet trong Region "OCR".
 ' ============================================================================
-
 Public Class VLTKWebBotForm
     Inherits Form
 
-#Region "Fields - WebView2 & UI khung"
-    Private wv         As WebView2
-    Private txtUrl      As TextBox
-    Private btnGo       As Button
-    Private btnStart    As Button
-    Private lblStatus   As Label
-    Private txtLog      As TextBox
+    Private _game As GameForm
+    Private _running As Boolean = False
+    Private _lastFullCap As Bitmap = Nothing
+    Private _ocrEngine As TesseractEngine = Nothing
 
-    Private _running       As Boolean = False
-    Private _coreReady     As Boolean = False
-    Private _lastFullCap   As Bitmap = Nothing
-    Private _ocrEngine     As TesseractEngine = Nothing
-#End Region
+    Private btnStart As Button
+    Private lblStatus As Label
+    Private txtLog As TextBox
 
 #Region "Fields - Vung chup (Pick)"
-    ' Toa do luon la toa do NOI BO trong WebView2 (0,0 = goc tren-trai cua control)
-    ' vi khong con khai niem "cua so game ngoai" nua.
     Private txtHpX As TextBox, txtHpY As TextBox, txtHpW As TextBox, txtHpH As TextBox, btnPickHp As Button
     Private txtVangX As TextBox, txtVangY As TextBox, txtVangW As TextBox, txtVangH As TextBox, btnPickVang As Button
     Private txtVkhoaX As TextBox, txtVkhoaY As TextBox, txtVkhoaW As TextBox, txtVkhoaH As TextBox, btnPickVkhoa As Button
@@ -54,9 +46,17 @@ Public Class VLTKWebBotForm
     Private lblAtkPoint As Label
     Private _atkPoint As System.Drawing.Point = New System.Drawing.Point(400, 300)
 
-    Private _pickMode    As String = ""   ' "hp","mp","exp","coord","map","atk"
-    Private _pickOverlay As Panel = Nothing
-    Private _pickShot    As Bitmap = Nothing
+    ' Mau chu muc tieu cho tung vung OCR (dung cho ColorKeyContrastInPlace) +
+    ' o mau xem truoc canh nut Pick. Mac dinh doan theo mau thuong gap trong
+    ' game (co the doi lai bang nut "..." canh moi dong).
+    Private _colorHp As Color = Color.White
+    Private _colorExp As Color = Color.White
+    Private _colorVang As Color = Color.FromArgb(255, 220, 90)
+    Private _colorVkhoa As Color = Color.FromArgb(255, 220, 90)
+    Private _colorBac As Color = Color.FromArgb(225, 225, 235)
+    Private _colorCoord As Color = Color.White
+    Private _colorMap As Color = Color.FromArgb(255, 215, 130)
+    Private _swatches As New Dictionary(Of String, Panel)
 #End Region
 
 #Region "Fields - Chi so nhan vat"
@@ -66,15 +66,20 @@ Public Class VLTKWebBotForm
     Private lblVangVal As Label, lblVkhoaVal As Label, lblBacVal As Label
     Private lblCoordVal As Label, lblMapVal As Label
     Private _ocrStatCounter As Integer = 0
+    ' Luu % HP/EXP CHINH XAC tinh tu OCR (hien tai/toi da) lan gan nhat, de
+    ' giu nguyen hien thi giua cac tick - tranh bi tick-pixel (chay moi
+    ' 600ms, kem chinh xac hon) ghi de lai truoc khi den luot OCR ke tiep.
+    Private _hpPctExact As Integer? = Nothing
+    Private _expPctExact As Integer? = Nothing
 #End Region
 
 #Region "Fields - Auto Combat"
-    Private chkAutoAttack   As CheckBox
-    Private chkAutoSkill    As CheckBox
-    Private clbSkills       As CheckedListBox
-    Private chkUseHpPotion  As CheckBox
-    Private numHpPotionPct  As NumericUpDown
-    Private txtHpPotionKey  As TextBox
+    Private chkAutoAttack As CheckBox
+    Private chkAutoSkill As CheckBox
+    Private clbSkills As CheckedListBox
+    Private chkUseHpPotion As CheckBox
+    Private numHpPotionPct As NumericUpDown
+    Private txtHpPotionKey As TextBox
     Private numAtkIntervalMs As NumericUpDown
 #End Region
 
@@ -83,14 +88,18 @@ Public Class VLTKWebBotForm
     Private tmrAuto As Timer
 #End Region
 
-    Public Sub New()
-        Me.Text = "VLTK Web Bot (WebView2)"
-        Me.Size = New System.Drawing.Size(1340, 1090)
-        Me.StartPosition = FormStartPosition.CenterScreen
+    Public Sub New(game As GameForm)
+        _game = game
+        AddHandler _game.LogMessage, Sub(msg) Log(msg)
+        AddHandler _game.StatusChanged, Sub(st) lblStatus.Text = st
+
+        Me.Text = "VLTK Web Bot - Dieu khien / Chi so"
+        Me.Size = New System.Drawing.Size(1000, 900)
+        Me.StartPosition = FormStartPosition.Manual
+        Me.Location = New System.Drawing.Point(1240, 20)
         Me.FormBorderStyle = FormBorderStyle.Sizable
         BuildUI()
         InitOcr()
-        AddHandler Me.Shown, AddressOf OnFormShown
         AddHandler Me.FormClosing, AddressOf OnFormClosingHandler
     End Sub
 
@@ -98,58 +107,51 @@ Public Class VLTKWebBotForm
     Private Sub BuildUI()
         Dim y As Integer = 8
 
-        ' ── Thanh dia chi ──────────────────────────────────────────
-        Dim lblUrl As New Label() With {.Text = "URL:", .Location = New System.Drawing.Point(8, y + 4), .Size = New System.Drawing.Size(32, 18)}
-        txtUrl = New TextBox() With {.Location = New System.Drawing.Point(44, y), .Size = New System.Drawing.Size(760, 24),
-                                      .Text = "https://vltkh5.zalogames.me/play-game"}
-        btnGo = New Button() With {.Text = "Load", .Location = New System.Drawing.Point(812, y - 1), .Size = New System.Drawing.Size(70, 26)}
-        AddHandler btnGo.Click, AddressOf OnGoClick
-        btnStart = New Button() With {.Text = "START", .Location = New System.Drawing.Point(890, y - 1), .Size = New System.Drawing.Size(90, 26),
+        Dim lblTitle As New Label() With {.Text = "Dang dieu khien man hinh Game rieng (cua so khac).",
+                                           .Location = New System.Drawing.Point(8, y + 4), .Size = New System.Drawing.Size(420, 18),
+                                           .ForeColor = Color.Gray}
+        btnStart = New Button() With {.Text = "START", .Location = New System.Drawing.Point(700, y - 1), .Size = New System.Drawing.Size(90, 26),
                                        .BackColor = Color.FromArgb(60, 140, 60), .ForeColor = Color.White}
         AddHandler btnStart.Click, AddressOf OnStartStopClick
-        Dim btnDebugSave As New Button() With {.Text = "Debug: Luu anh crop", .Location = New System.Drawing.Point(1080, y - 1), .Size = New System.Drawing.Size(150, 26)}
+        Dim btnDebugSave As New Button() With {.Text = "Debug: Luu anh crop", .Location = New System.Drawing.Point(500, y - 1), .Size = New System.Drawing.Size(150, 26)}
         AddHandler btnDebugSave.Click, AddressOf OnDebugSaveClick
-        lblStatus = New Label() With {.Text = "[chua ket noi]", .Location = New System.Drawing.Point(990, y + 4), .Size = New System.Drawing.Size(180, 18)}
-        Me.Controls.AddRange({lblUrl, txtUrl, btnGo, btnStart, btnDebugSave, lblStatus})
-        y += 32
+        lblStatus = New Label() With {.Text = "[chua ket noi]", .Location = New System.Drawing.Point(8, y + 26), .Size = New System.Drawing.Size(400, 18)}
+        Me.Controls.AddRange({lblTitle, btnStart, btnDebugSave, lblStatus})
+        y += 52
 
-        ' ── WebView2 control ───────────────────────────────────────
-        wv = New WebView2() With {.Location = New System.Drawing.Point(8, y), .Size = New System.Drawing.Size(950, 560)}
-        Me.Controls.Add(wv)
-
-        ' ── Panel ben phai: Vung chup (Pick) ──────────────────────
-        Dim grpPick As New GroupBox() With {.Text = "Vung chup (X, Y, W, H)  [toa do trong WebView2]",
-                                             .Location = New System.Drawing.Point(966, y),
-                                             .Size = New System.Drawing.Size(354, 560),
+        ' ── Panel: Vung chup (Pick) ───────────────────────────────
+        Dim grpPick As New GroupBox() With {.Text = "Vung chup (X, Y, W, H)  [toa do trong WebView2 o cua so Game]",
+                                             .Location = New System.Drawing.Point(8, y),
+                                             .Size = New System.Drawing.Size(966, 292),
                                              .ForeColor = Color.FromArgb(140, 130, 100)}
         Me.Controls.Add(grpPick)
         Dim py As Integer = 20
-        AddPickRow(grpPick, "HP", py, txtHpX, txtHpY, txtHpW, txtHpH, btnPickHp, "hp") : py += 32
-        AddPickRow(grpPick, "Vang", py, txtVangX, txtVangY, txtVangW, txtVangH, btnPickVang, "vang") : py += 32
-        AddPickRow(grpPick, "V.khoa", py, txtVkhoaX, txtVkhoaY, txtVkhoaW, txtVkhoaH, btnPickVkhoa, "vkhoa") : py += 32
-        AddPickRow(grpPick, "Bac", py, txtBacX, txtBacY, txtBacW, txtBacH, btnPickBac, "bac") : py += 32
-        AddPickRow(grpPick, "EXP", py, txtExpX, txtExpY, txtExpW, txtExpH, btnPickExp, "exp") : py += 32
-        AddPickRow(grpPick, "Toa do", py, txtCoordX, txtCoordY, txtCoordW, txtCoordH, btnPickCoord, "coord") : py += 32
-        AddPickRow(grpPick, "Ban do", py, txtMapX, txtMapY, txtMapW, txtMapH, btnPickMap, "map") : py += 32
+        AddPickRow(grpPick, "HP", py, txtHpX, txtHpY, txtHpW, txtHpH, btnPickHp, "hp", _colorHp) : py += 32
+        AddPickRow(grpPick, "Vang", py, txtVangX, txtVangY, txtVangW, txtVangH, btnPickVang, "vang", _colorVang) : py += 32
+        AddPickRow(grpPick, "V.khoa", py, txtVkhoaX, txtVkhoaY, txtVkhoaW, txtVkhoaH, btnPickVkhoa, "vkhoa", _colorVkhoa) : py += 32
+        AddPickRow(grpPick, "Bac", py, txtBacX, txtBacY, txtBacW, txtBacH, btnPickBac, "bac", _colorBac) : py += 32
+        AddPickRow(grpPick, "EXP", py, txtExpX, txtExpY, txtExpW, txtExpH, btnPickExp, "exp", _colorExp) : py += 32
+        AddPickRow(grpPick, "Toa do", py, txtCoordX, txtCoordY, txtCoordW, txtCoordH, btnPickCoord, "coord", _colorCoord) : py += 32
+        AddPickRow(grpPick, "Ban do", py, txtMapX, txtMapY, txtMapW, txtMapH, btnPickMap, "map", _colorMap) : py += 32
 
         Dim lblAtkTitle As New Label() With {.Text = "Diem click Auto-Attack:", .Location = New System.Drawing.Point(10, py + 6), .Size = New System.Drawing.Size(150, 18)}
         lblAtkPoint = New Label() With {.Text = "(400, 300)", .Location = New System.Drawing.Point(162, py + 6), .Size = New System.Drawing.Size(90, 18)}
         btnPickAtk = New Button() With {.Text = "Pick", .Location = New System.Drawing.Point(256, py + 2), .Size = New System.Drawing.Size(80, 24)}
-        AddHandler btnPickAtk.Click, Sub() StartPick("atk")
+        AddHandler btnPickAtk.Click, AddressOf OnPickAtkClick
         grpPick.Controls.AddRange({lblAtkTitle, lblAtkPoint, btnPickAtk})
-        py += 34
 
-        Dim lblNote As New Label() With {.Text = "* Bam Pick roi keo chon vung (hoac 1 diem cho Auto-Attack) truc tiep tren khung web ben trai.",
-                                          .Location = New System.Drawing.Point(10, py + 4), .Size = New System.Drawing.Size(336, 34),
-                                          .ForeColor = Color.Gray, .Font = New Font("Segoe UI", 7.5)}
+        Dim lblNote As New Label() With {.Text = "* Bam Pick roi sang cua so Game de keo chon vung (hoac 1 diem cho Auto-Attack)." & vbCrLf &
+                                          "* Nut ""..."" canh moi dong: lay mau MAU CHU tu anh vua chup, dung de loc nen nhieu khi OCR.",
+                                          .Location = New System.Drawing.Point(340, py - 26), .Size = New System.Drawing.Size(600, 40),
+                                          .ForeColor = Color.Gray, .Font = New Font("Segoe UI", 8)}
         grpPick.Controls.Add(lblNote)
 
-        y += 568
+        y += 300
 
         ' ── Chi so nhan vat ────────────────────────────────────────
         Dim grpStat As New GroupBox() With {.Text = "Chi so nhan vat",
                                              .Location = New System.Drawing.Point(8, y),
-                                             .Size = New System.Drawing.Size(1312, 106),
+                                             .Size = New System.Drawing.Size(966, 106),
                                              .ForeColor = Color.FromArgb(140, 130, 100)}
         Me.Controls.Add(grpStat)
         AddStatRow(grpStat, "HP", 8, 16, Color.FromArgb(220, 60, 60), pbHp, lblHpVal, lblHpNum)
@@ -164,7 +166,7 @@ Public Class VLTKWebBotForm
                                          .ForeColor = Color.FromArgb(180, 220, 255)}
         Dim lMap As New Label() With {.Text = "Ban do:", .Location = New System.Drawing.Point(560, 46), .Size = New System.Drawing.Size(64, 18)}
         lblMapVal = New Label() With {.Text = "---", .Location = New System.Drawing.Point(626, 46),
-                                       .Size = New System.Drawing.Size(400, 18), .AutoEllipsis = True,
+                                       .Size = New System.Drawing.Size(320, 18), .AutoEllipsis = True,
                                        .ForeColor = Color.FromArgb(255, 220, 120)}
         grpStat.Controls.AddRange({lCoord, lblCoordVal, lMap, lblMapVal})
         y += 116
@@ -172,7 +174,7 @@ Public Class VLTKWebBotForm
         ' ── Auto Combat ────────────────────────────────────────────
         Dim grpAuto As New GroupBox() With {.Text = "Auto Combat",
                                              .Location = New System.Drawing.Point(8, y),
-                                             .Size = New System.Drawing.Size(1312, 130),
+                                             .Size = New System.Drawing.Size(966, 130),
                                              .ForeColor = Color.FromArgb(140, 130, 100)}
         Me.Controls.Add(grpAuto)
 
@@ -197,11 +199,11 @@ Public Class VLTKWebBotForm
         y += 138
 
         ' ── Log ─────────────────────────────────────────────────────
-        Dim grpLog As New GroupBox() With {.Text = "Log", .Location = New System.Drawing.Point(8, y), .Size = New System.Drawing.Size(1312, 140),
+        Dim grpLog As New GroupBox() With {.Text = "Log", .Location = New System.Drawing.Point(8, y), .Size = New System.Drawing.Size(966, 140),
                                             .ForeColor = Color.FromArgb(140, 130, 100)}
         Me.Controls.Add(grpLog)
         txtLog = New TextBox() With {.Multiline = True, .ScrollBars = ScrollBars.Vertical, .ReadOnly = True,
-                                      .Location = New System.Drawing.Point(8, 20), .Size = New System.Drawing.Size(1296, 108),
+                                      .Location = New System.Drawing.Point(8, 20), .Size = New System.Drawing.Size(950, 108),
                                       .BackColor = Color.Black, .ForeColor = Color.FromArgb(180, 220, 180), .Font = New Font("Consolas", 8.5)}
         grpLog.Controls.Add(txtLog)
 
@@ -215,15 +217,30 @@ Public Class VLTKWebBotForm
 
     Private Sub AddPickRow(parent As Control, label As String, y As Integer,
                             ByRef tx As TextBox, ByRef ty As TextBox, ByRef tw As TextBox, ByRef th As TextBox,
-                            ByRef btn As Button, mode As String)
+                            ByRef btn As Button, mode As String, initColor As Color)
         Dim lbl As New Label() With {.Text = label, .Location = New System.Drawing.Point(10, y + 4), .Size = New System.Drawing.Size(52, 18)}
         tx = New TextBox() With {.Location = New System.Drawing.Point(64, y), .Size = New System.Drawing.Size(50, 22), .Text = "0"}
         ty = New TextBox() With {.Location = New System.Drawing.Point(118, y), .Size = New System.Drawing.Size(50, 22), .Text = "0"}
         tw = New TextBox() With {.Location = New System.Drawing.Point(172, y), .Size = New System.Drawing.Size(50, 22), .Text = "0"}
         th = New TextBox() With {.Location = New System.Drawing.Point(226, y), .Size = New System.Drawing.Size(50, 22), .Text = "0"}
         btn = New Button() With {.Text = "Pick", .Location = New System.Drawing.Point(282, y - 1), .Size = New System.Drawing.Size(60, 24)}
-        AddHandler btn.Click, Sub() StartPick(mode)
-        parent.Controls.AddRange({lbl, tx, ty, tw, th, btn})
+
+        ' Loi BC36639: khong the dung tham so ByRef (tx, ty, tw, th) truc tiep trong lambda.
+        ' Copy sang bien local truoc de lambda "capture" duoc.
+        Dim localTx As TextBox = tx
+        Dim localTy As TextBox = ty
+        Dim localTw As TextBox = tw
+        Dim localTh As TextBox = th
+
+        AddHandler btn.Click, Sub() OnPickRegionClick(mode, localTx, localTy, localTw, localTh)
+
+        Dim swatch As New Panel() With {.Location = New System.Drawing.Point(348, y + 1), .Size = New System.Drawing.Size(20, 20),
+                                         .BackColor = initColor, .BorderStyle = BorderStyle.FixedSingle}
+        _swatches(mode) = swatch
+        Dim btnColor As New Button() With {.Text = "...", .Location = New System.Drawing.Point(372, y - 1), .Size = New System.Drawing.Size(28, 24)}
+        AddHandler btnColor.Click, Sub() OnPickColorClick(mode, localTx, localTy, localTw, localTh, swatch)
+
+        parent.Controls.AddRange({lbl, tx, ty, tw, th, btn, swatch, btnColor})
     End Sub
 
     Private Sub AddStatRow(parent As Control, label As String, x As Integer, y As Integer,
@@ -239,8 +256,6 @@ Public Class VLTKWebBotForm
         parent.Controls.AddRange({lbl, lval, lnum, pb})
     End Sub
 
-    ' Dong so don gian (khong co thanh %) - dung cho cac chi so kieu dem so nhu
-    ' Vang/Vang khoa/Bac, doc bang OCR chu khong phai bang mau thanh.
     Private Sub AddNumRow(parent As Control, label As String, x As Integer, y As Integer,
                            valColor As Color, ByRef lval As Label)
         Dim lbl As New Label() With {.Text = label, .Location = New System.Drawing.Point(x, y + 1), .Size = New System.Drawing.Size(56, 18)}
@@ -251,220 +266,93 @@ Public Class VLTKWebBotForm
     End Sub
 #End Region
 
-#Region "WebView2 Init & Navigate"
-    Private Async Sub OnFormShown(s As Object, e As EventArgs)
-        Await InitWebView()
-    End Sub
-
-    Private Async Function InitWebView() As Task
-        Try
-            Log("[Init] Dang khoi tao WebView2...")
-            Dim userDataDir As String = Path.Combine(Application.StartupPath, "webview2_data")
-            Directory.CreateDirectory(userDataDir)
-            Dim env As CoreWebView2Environment = Await CoreWebView2Environment.CreateAsync(Nothing, userDataDir)
-            Await wv.EnsureCoreWebView2Async(env)
-            _coreReady = True
-            AddHandler wv.CoreWebView2.NavigationCompleted, AddressOf OnNavCompleted
-            lblStatus.Text = "[San sang]"
-            Log("[Init] WebView2 san sang. Nhap URL roi bam Load.")
-            If Not String.IsNullOrWhiteSpace(txtUrl.Text) Then
-                wv.CoreWebView2.Navigate(txtUrl.Text.Trim())
-            End If
-        Catch ex As Exception
-            lblStatus.Text = "[Loi WebView2]"
-            Log("[Init] LOI: " & ex.Message)
-            MessageBox.Show("Khong khoi tao duoc WebView2." & vbCrLf & vbCrLf &
-                             "Ban can cai 'Microsoft Edge WebView2 Runtime' (thuong da co san tren Win10/11)." & vbCrLf &
-                             "Tai tai: https://developer.microsoft.com/microsoft-edge/webview2/" & vbCrLf & vbCrLf &
-                             ex.Message, "VLTK Web Bot", MessageBoxButtons.OK, MessageBoxIcon.Error)
-        End Try
-    End Function
-
-    Private Sub OnGoClick(s As Object, e As EventArgs)
-        If Not _coreReady OrElse wv.CoreWebView2 Is Nothing Then
-            Log("[Load] WebView2 chua san sang, doi vai giay roi thu lai.")
+#Region "Pick (goi qua GameForm)"
+    Private Async Sub OnPickRegionClick(mode As String, tx As TextBox, ty As TextBox, tw As TextBox, th As TextBox)
+        Log("[Pick] Sang cua so Game va keo chon vung cho '" & mode & "'...")
+        _game.Activate()
+        Dim r As Rectangle? = Await _game.PickRegionAsync()
+        If r Is Nothing Then
+            Log("[Pick] Da huy.")
             Return
         End If
-        Dim url As String = txtUrl.Text.Trim()
-        If url = "" Then Return
-        If Not (url.StartsWith("http://") OrElse url.StartsWith("https://")) Then url = "https://" & url
-        wv.CoreWebView2.Navigate(url)
+        tx.Text = r.Value.X.ToString() : ty.Text = r.Value.Y.ToString()
+        tw.Text = r.Value.Width.ToString() : th.Text = r.Value.Height.ToString()
+        Log("[Pick] " & mode & " = (" & r.Value.X & "," & r.Value.Y & "," & r.Value.Width & "," & r.Value.Height & ")")
     End Sub
 
-    Private Sub OnNavCompleted(s As Object, e As CoreWebView2NavigationCompletedEventArgs)
-        If e.IsSuccess Then
-            lblStatus.Text = "[Da tai xong]"
-            Log("[Nav] Tai xong: " & wv.CoreWebView2.Source)
-        Else
-            lblStatus.Text = "[Loi tai trang]"
-            Log("[Nav] Loi tai trang, ma: " & e.WebErrorStatus.ToString())
-        End If
-    End Sub
-#End Region
-
-#Region "Pick Tool (overlay Panel dat de len WebView2)"
-    Private Async Sub StartPick(mode As String)
-        If wv.Width < 10 OrElse wv.Height < 10 Then
-            Log("[Pick] WebView2 chua co kich thuoc hop le.")
+    Private Async Sub OnPickAtkClick(s As Object, e As EventArgs)
+        Log("[Pick] Sang cua so Game va click vao diem Auto-Attack...")
+        _game.Activate()
+        Dim p As System.Drawing.Point? = Await _game.PickPointAsync()
+        If p Is Nothing Then
+            Log("[Pick] Da huy.")
             Return
         End If
-        _pickMode = mode
-        Dim isPoint As Boolean = (mode = "atk")
+        _atkPoint = p.Value
+        lblAtkPoint.Text = "(" & _atkPoint.X & ", " & _atkPoint.Y & ")"
+        Log("[Pick] Diem Auto-Attack = " & lblAtkPoint.Text)
+    End Sub
 
-        ' Chup 1 anh "dong bang" khung hinh hien tai de lam nen cho overlay - vi Panel
-        ' KHONG the "nhin xuyen" de thay noi dung WebView2 ben duoi no (khac voi Form
-        ' dung TransparencyKey), neu to mau thang len Panel se che kin hoan toan.
-        Dim shot As Bitmap = Await CaptureFull()
-        If shot Is Nothing Then
-            Log("[Pick] Khong chup duoc anh WebView2 (co the trang chua tai xong).")
+    ' Lay mau MAU CHU: chup lai anh hien tai, crop dung vung X/Y/W/H da Pick,
+    ' phong to len va cho nguoi dung bam vao dung pixel chu can lay mau.
+    Private Async Sub OnPickColorClick(mode As String, tx As TextBox, ty As TextBox, tw As TextBox, th As TextBox, swatch As Panel)
+        Dim full As Bitmap = Await _game.CaptureFullAsync()
+        If full Is Nothing Then
+            Log("[Mau chu] Khong chup duoc anh tu cua so Game.")
+            Return
         End If
-        _pickShot = shot
-
-        Dim over As New Panel() With {.Location = wv.Location, .Size = wv.Size,
-                                       .BackColor = Color.Black, .Cursor = Cursors.Cross}
-        over.Parent = wv.Parent
-        over.BringToFront()
-        _pickOverlay = over
-
-        Dim startPt As System.Drawing.Point : Dim dragging As Boolean = False
-        Dim selRect As Rectangle
-
-        AddHandler over.Paint, Sub(os, pe)
-            If shot IsNot Nothing Then
-                pe.Graphics.DrawImage(shot, over.ClientRectangle)
-                pe.Graphics.FillRectangle(New SolidBrush(Color.FromArgb(35, 0, 0, 0)), over.ClientRectangle)
-            Else
-                pe.Graphics.FillRectangle(New SolidBrush(Color.FromArgb(180, 0, 60, 0)), over.ClientRectangle)
-            End If
-            If dragging AndAlso Not isPoint Then
-                pe.Graphics.FillRectangle(New SolidBrush(Color.FromArgb(90, 0, 120, 255)), selRect)
-                pe.Graphics.DrawRectangle(New Pen(Color.White, 2), selRect)
-            End If
-            Dim msg As String = If(isPoint, "Click vao 1 diem de chon vi tri Auto-Attack (Esc de huy)",
-                                             "Keo chon vung roi tha chuot (Esc de huy)")
-            pe.Graphics.DrawString(msg, New Font("Segoe UI", 10, FontStyle.Bold), Brushes.Yellow, New PointF(12, 12))
-        End Sub
-
-        AddHandler over.MouseDown, Sub(os, me2)
-            If me2.Button = MouseButtons.Left Then
-                startPt = me2.Location : dragging = True
-                selRect = New Rectangle(startPt, System.Drawing.Size.Empty)
-            End If
-        End Sub
-        AddHandler over.MouseMove, Sub(os, me2)
-            If dragging AndAlso Not isPoint Then
-                selRect = MakeRect(startPt, me2.Location)
-                over.Invalidate()
-            End If
-        End Sub
-        AddHandler over.MouseUp, Sub(os, me2)
-            If me2.Button <> MouseButtons.Left OrElse Not dragging Then Return
-            dragging = False
-
-            ' QUAN TRONG: shot (anh chup that) co the co kich thuoc pixel KHAC voi
-            ' over.Width/Height (kich thuoc "logic" cua Panel theo % scaling man hinh
-            ' Windows, vd 125%/150%). Neu khong quy doi, toa do Pick se lech khoi vung
-            ' thuc te dung de crop/OCR trong OnStatTick -> doc ra rong/sai hoan toan
-            ' du overlay hien thi dung vi tri luc keo chon.
-            Dim scaleX As Double = 1.0R
-            Dim scaleY As Double = 1.0R
-            If shot IsNot Nothing AndAlso over.Width > 0 AndAlso over.Height > 0 Then
-                scaleX = shot.Width / CDbl(over.Width)
-                scaleY = shot.Height / CDbl(over.Height)
-            End If
-
-            If isPoint Then
-                ' Diem click Auto-Attack di qua CDP (Input.dispatchMouseEvent), khong phai
-                ' qua CropSafe/OCR, nen giu nguyen toa do "logic" cua khung WebView2
-                ' (khong nhan voi scaleX/scaleY) - khac voi vung Pick chi so ben duoi.
-                _atkPoint = me2.Location
-                lblAtkPoint.Text = "(" & _atkPoint.X & ", " & _atkPoint.Y & ")"
-                Log("[Pick] Diem Auto-Attack = " & lblAtkPoint.Text)
-                ClosePickOverlay()
-            Else
-                selRect = MakeRect(startPt, me2.Location)
-                Dim scaledRect As New Rectangle(
-                    CInt(selRect.X * scaleX), CInt(selRect.Y * scaleY),
-                    CInt(selRect.Width * scaleX), CInt(selRect.Height * scaleY))
-                ClosePickOverlay()
-                If selRect.Width > 4 AndAlso selRect.Height > 4 Then
-                    If Math.Abs(scaleX - 1.0R) > 0.01R OrElse Math.Abs(scaleY - 1.0R) > 0.01R Then
-                        Log("[Pick] Da quy doi DPI: scaleX=" & scaleX.ToString("0.00") & " scaleY=" & scaleY.ToString("0.00") &
-                            " (raw=" & selRect.X & "," & selRect.Y & "," & selRect.Width & "," & selRect.Height & ")")
-                    End If
-                    ApplyPick(mode, scaledRect)
+        Using full
+            Using crop As Bitmap = CropSafe(full, ParseInt(tx.Text), ParseInt(ty.Text), ParseInt(tw.Text), ParseInt(th.Text))
+                If crop Is Nothing OrElse crop.Width < 1 OrElse crop.Height < 1 Then
+                    Log("[Mau chu] Vung '" & mode & "' chua Pick hop le, hay Pick vung truoc.")
+                    Return
                 End If
-            End If
-        End Sub
-        AddHandler over.KeyDown, Sub(os, ke)
-            If ke.KeyCode = Keys.Escape Then ClosePickOverlay()
-        End Sub
-
-        over.TabStop = True
-        over.Focus()
+                Dim picked As Color? = ColorSamplerDialog.PickColor(crop)
+                If picked IsNot Nothing Then
+                    SetColorForMode(mode, picked.Value)
+                    swatch.BackColor = picked.Value
+                    Log("[Mau chu] " & mode & " = R" & picked.Value.R & " G" & picked.Value.G & " B" & picked.Value.B)
+                End If
+            End Using
+        End Using
     End Sub
 
-    Private Sub ClosePickOverlay()
-        If _pickOverlay IsNot Nothing Then
-            _pickOverlay.Parent?.Controls.Remove(_pickOverlay)
-            _pickOverlay.Dispose()
-            _pickOverlay = Nothing
-        End If
-        If _pickShot IsNot Nothing Then
-            _pickShot.Dispose()
-            _pickShot = Nothing
-        End If
-    End Sub
-
-    Private Function MakeRect(p1 As System.Drawing.Point, p2 As System.Drawing.Point) As Rectangle
-        Dim x As Integer = Math.Min(p1.X, p2.X)
-        Dim y As Integer = Math.Min(p1.Y, p2.Y)
-        Dim w As Integer = Math.Abs(p2.X - p1.X)
-        Dim h As Integer = Math.Abs(p2.Y - p1.Y)
-        Return New Rectangle(x, y, w, h)
-    End Function
-
-    Private Sub ApplyPick(mode As String, r As Rectangle)
+    Private Sub SetColorForMode(mode As String, c As Color)
         Select Case mode
-            Case "hp" : txtHpX.Text = r.X.ToString() : txtHpY.Text = r.Y.ToString() : txtHpW.Text = r.Width.ToString() : txtHpH.Text = r.Height.ToString()
-            Case "vang" : txtVangX.Text = r.X.ToString() : txtVangY.Text = r.Y.ToString() : txtVangW.Text = r.Width.ToString() : txtVangH.Text = r.Height.ToString()
-            Case "vkhoa" : txtVkhoaX.Text = r.X.ToString() : txtVkhoaY.Text = r.Y.ToString() : txtVkhoaW.Text = r.Width.ToString() : txtVkhoaH.Text = r.Height.ToString()
-            Case "bac" : txtBacX.Text = r.X.ToString() : txtBacY.Text = r.Y.ToString() : txtBacW.Text = r.Width.ToString() : txtBacH.Text = r.Height.ToString()
-            Case "exp" : txtExpX.Text = r.X.ToString() : txtExpY.Text = r.Y.ToString() : txtExpW.Text = r.Width.ToString() : txtExpH.Text = r.Height.ToString()
-            Case "coord" : txtCoordX.Text = r.X.ToString() : txtCoordY.Text = r.Y.ToString() : txtCoordW.Text = r.Width.ToString() : txtCoordH.Text = r.Height.ToString()
-            Case "map" : txtMapX.Text = r.X.ToString() : txtMapY.Text = r.Y.ToString() : txtMapW.Text = r.Width.ToString() : txtMapH.Text = r.Height.ToString()
+            Case "hp" : _colorHp = c
+            Case "exp" : _colorExp = c
+            Case "vang" : _colorVang = c
+            Case "vkhoa" : _colorVkhoa = c
+            Case "bac" : _colorBac = c
+            Case "coord" : _colorCoord = c
+            Case "map" : _colorMap = c
         End Select
-        Log("[Pick] " & mode & " = (" & r.X & "," & r.Y & "," & r.Width & "," & r.Height & ")")
     End Sub
+
+    Private Function GetColorForMode(mode As String) As Color
+        Select Case mode
+            Case "hp" : Return _colorHp
+            Case "exp" : Return _colorExp
+            Case "vang" : Return _colorVang
+            Case "vkhoa" : Return _colorVkhoa
+            Case "bac" : Return _colorBac
+            Case "coord" : Return _colorCoord
+            Case "map" : Return _colorMap
+            Case Else : Return Color.White
+        End Select
+    End Function
 #End Region
 
-#Region "Capture & Crop"
-    ' Chup toan bo noi dung dang hien thi trong WebView2 (khong can cua so active).
-    Private Async Function CaptureFull() As Task(Of Bitmap)
-        If Not _coreReady OrElse wv.CoreWebView2 Is Nothing Then Return Nothing
-        Try
-            Using ms As New MemoryStream()
-                Await wv.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, ms)
-                ms.Position = 0
-                Using raw As New Bitmap(ms)
-                    Return New Bitmap(raw) ' clone de "tach" khoi MemoryStream truoc khi no bi dispose
-                End Using
-            End Using
-        Catch ex As Exception
-            Log("[Capture] Loi: " & ex.Message)
-            Return Nothing
-        End Try
-    End Function
-
+#Region "Capture & Crop (chup qua GameForm, crop tai day)"
     Private Function CropSafe(src As Bitmap, x As Integer, y As Integer, w As Integer, h As Integer) As Bitmap
         If src Is Nothing Then Return Nothing
-        x = Math.Max(0, Math.Min(x, src.Width - 1))
-        y = Math.Max(0, Math.Min(y, src.Height - 1))
-        w = Math.Max(1, Math.Min(w, src.Width - x))
-        h = Math.Max(1, Math.Min(h, src.Height - y))
-        Dim dst As New Bitmap(w, h)
+        Dim rect As New Rectangle(Math.Max(0, x), Math.Max(0, y),
+                                   Math.Max(0, Math.Min(w, src.Width - Math.Max(0, x))),
+                                   Math.Max(0, Math.Min(h, src.Height - Math.Max(0, y))))
+        If rect.Width <= 0 OrElse rect.Height <= 0 Then Return New Bitmap(1, 1)
+        Dim dst As New Bitmap(rect.Width, rect.Height)
         Using g As Graphics = Graphics.FromImage(dst)
-            g.DrawImage(src, New Rectangle(0, 0, w, h), New Rectangle(x, y, w, h), GraphicsUnit.Pixel)
+            g.DrawImage(src, New Rectangle(0, 0, rect.Width, rect.Height), rect, GraphicsUnit.Pixel)
         End Using
         Return dst
     End Function
@@ -474,55 +362,62 @@ Public Class VLTKWebBotForm
         If Integer.TryParse(s, v) Then Return v
         Return 0
     End Function
-#End Region
 
-#Region "Stat Reading (mau tu thich ung, giong VLTK1/VLTK2 sau khi sua)"
-    ' Doc % thanh bang cach lay mau mau tai 2 dau (trai = day, phai = nen) roi phan loai
-    ' tung pixel gan mau nao hon - tu dong thich ung voi BAT KY mau thanh nao (khong doan
-    ' mau co dinh), vi moi server/skin web game co the dung mau khac nhau cho HP/MP/EXP.
+    ' HP va EXP tren thanh trang thai thuong hien dang "hien tai / toi da"
+    ' (VD "2748691348 / 5800000000"). Tach 2 so nay ra de tinh % CHINH XAC,
+    ' thay vi doan qua mau pixel (ReadBarPctFromBmp) de bi sai khi thanh bar
+    ' co vien/bong/gradient lam lech nguong mau.
+    ' Dung Double (khong phai Integer) vi so toi da co the rat lon
+    ' (vuot qua gioi han Int32 ~2.1 ty, VD EXP toi da 5,800,000,000).
+    Private Function TryParseCurrentMax(raw As String, ByRef curVal As Double, ByRef maxVal As Double) As Boolean
+        curVal = 0.0R : maxVal = 0.0R
+        If String.IsNullOrWhiteSpace(raw) Then Return False
+        Dim slashIdx As Integer = raw.IndexOf("/"c)
+        If slashIdx < 0 Then Return False
+        Dim leftPart As String = raw.Substring(0, slashIdx)
+        Dim rightPart As String = raw.Substring(slashIdx + 1)
+
+        Dim curStr As New System.Text.StringBuilder()
+        For Each ch As Char In leftPart
+            If Char.IsDigit(ch) Then curStr.Append(ch)
+        Next
+        Dim maxStr As New System.Text.StringBuilder()
+        For Each ch As Char In rightPart
+            If Char.IsDigit(ch) Then maxStr.Append(ch)
+        Next
+
+        If curStr.Length = 0 OrElse maxStr.Length = 0 Then Return False
+        If Not Double.TryParse(curStr.ToString(), curVal) Then Return False
+        If Not Double.TryParse(maxStr.ToString(), maxVal) Then Return False
+        If maxVal <= 0.0R Then Return False
+        Return True
+    End Function
+
     Private Function ReadBarPctFromBmp(bmp As Bitmap) As Integer
-        If bmp Is Nothing OrElse bmp.Width < 2 OrElse bmp.Height < 2 Then Return 0
+        If bmp Is Nothing OrElse bmp.Width < 2 Then Return 0
         Try
-            Dim midY As Integer = Math.Max(0, bmp.Height \ 2)
-            Dim rect As New Rectangle(0, midY, bmp.Width, 1)
-            Dim bd As BitmapData = bmp.LockBits(rect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb)
-            Dim rowLen As Integer = bmp.Width * 4
-            Dim row(rowLen - 1) As Byte
-            Marshal.Copy(bd.Scan0, row, 0, rowLen)
-            bmp.UnlockBits(bd)
-
-            ' Lay mau mau lui vao trong vai px thay vi dung sat bien - vi bien thanh
-            ' HP/MP thuong co khung/vien toi mau khac, lay dung pixel 0/cuoi de mau
-            ' mau bi le ra khung thay vi mau that cua vach day/nen.
-            Dim inset As Integer = Math.Min(3, Math.Max(0, (bmp.Width \ 8)))
-            Dim fgIdx As Integer = inset * 4
-            Dim bgIdx As Integer = rowLen - 4 - (inset * 4)
-            If bgIdx <= fgIdx Then fgIdx = 0 : bgIdx = rowLen - 4
-
-            Dim fgB As Integer = row(fgIdx) : Dim fgG As Integer = row(fgIdx + 1) : Dim fgR As Integer = row(fgIdx + 2)
-            Dim bgB As Integer = row(bgIdx) : Dim bgG As Integer = row(bgIdx + 1) : Dim bgR As Integer = row(bgIdx + 2)
-            Dim fgBrightness As Integer = fgR + fgG + fgB
-            Dim fgBgDist As Integer = Math.Abs(fgR - bgR) + Math.Abs(fgG - bgG) + Math.Abs(fgB - bgB)
-
-            If fgBgDist < 30 Then
-                Return If(fgBrightness > 90, 100, 0)
-            End If
-
-            Dim lit As Integer = 0
-            For px As Integer = 0 To bmp.Width - 1
-                Dim i As Integer = px * 4
-                Dim b As Integer = row(i) : Dim g As Integer = row(i + 1) : Dim r As Integer = row(i + 2)
-                Dim distFg As Integer = Math.Abs(r - fgR) + Math.Abs(g - fgG) + Math.Abs(b - fgB)
-                Dim distBg As Integer = Math.Abs(r - bgR) + Math.Abs(g - bgG) + Math.Abs(b - bgB)
-                If distFg <= distBg Then lit += 1
+            Dim filled As Integer = 0
+            Dim total As Integer = 0
+            Dim midY As Integer = bmp.Height \ 2
+            For x As Integer = 0 To bmp.Width - 1
+                Dim c As Color = bmp.GetPixel(x, midY)
+                total += 1
+                ' Coi la "da to mau" neu khong phai mau nen toi/xam (nguong don gian
+                ' dua tren do bao hoa mau - thanh HP/EXP thuong co mau ro net).
+                Dim maxc As Integer = Math.Max(c.R, Math.Max(c.G, c.B))
+                Dim minc As Integer = Math.Min(c.R, Math.Min(c.G, c.B))
+                If maxc - minc > 25 OrElse maxc > 150 Then filled += 1
             Next
-            Return CInt(lit * 100 / bmp.Width)
+            If total = 0 Then Return 0
+            Return CInt(filled * 100.0 / total)
         Catch ex As Exception
             Log("[Bar] Loi: " & ex.Message)
             Return 0
         End Try
     End Function
+#End Region
 
+#Region "OCR"
     Private Sub InitOcr()
         Try
             Dim tessPath As String = Path.Combine(Application.StartupPath, "tessdata")
@@ -539,89 +434,111 @@ Public Class VLTKWebBotForm
         End Try
     End Sub
 
-    Private Function OcrFromBmp(bmp As Bitmap, numbersOnly As Boolean, Optional label As String = "") As String
-        If _ocrEngine Is Nothing OrElse bmp Is Nothing Then Return ""
+    Private Function OcrFromBmp(bmp As Bitmap, numbersOnly As Boolean, mode As String, Optional label As String = "") As String
+        If _ocrEngine Is Nothing OrElse bmp Is Nothing OrElse bmp.Width <= 1 OrElse bmp.Height <= 1 Then Return ""
+
+        ' Buoc 1: Pad (them vien mau nen quanh anh)
+        Dim padded As Bitmap = Nothing
         Try
-            ' Vung Pick cho Vang/V.khoa/Bac/HP thuong rat nho (cao 9-18px) nen chu bi
-            ' mo/rang cua khi OCR truc tiep. Xu ly qua 3 buoc de tang do chinh xac:
-            '  1) Them vien nen quanh anh - Tesseract doc kem han neu chu dinh sat
-            '     mep anh (khong co khoang trong xung quanh).
-            '  2) Phong to bang noi suy chat luong cao (HighQualityBicubic).
-            '  3) Gian tuong phan MEM (khong ep den/trang cung) - giu lai do mo
-            '     rang cua (anti-alias) cua chu, vi nhi phan hoa cung de lam MAT
-            '     luon net chu manh khi anh qua nho (da thu va bi mat chu).
-            Using padded As Bitmap = PadBitmap(bmp, 4)
-                Dim scaleFactor As Integer = If(padded.Height < 20, 10, If(padded.Height < 30, 8, 4))
-                Dim scaled As New Bitmap(padded.Width * scaleFactor, padded.Height * scaleFactor)
-                Using g As Graphics = Graphics.FromImage(scaled)
-                    g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic
-                    g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality
-                    g.DrawImage(padded, New Rectangle(0, 0, scaled.Width, scaled.Height))
-                End Using
+            padded = PadBitmap(bmp, 4)
+        Catch exPad As Exception
+            If label <> "" Then Log("[OCR-debug] " & label & " Pad loi (" & exPad.GetType().Name & ": " & exPad.Message & ")")
+            Return ""
+        End Try
 
-                StretchContrastInPlace(scaled)
-
-                Using ms As New MemoryStream()
-                    scaled.Save(ms, System.Drawing.Imaging.ImageFormat.Png)
-                    scaled.Dispose()
-                    ms.Position = 0
-                    Using pix As Pix = Pix.LoadFromMemory(ms.ToArray())
-                        If numbersOnly Then
-                            _ocrEngine.SetVariable("tessedit_char_whitelist", "0123456789,./() ")
-                        Else
-                            _ocrEngine.SetVariable("tessedit_char_whitelist", "")
-                        End If
-                        ' PSM SingleWord (8) bi crash "Arithmetic operation resulted in an overflow"
-                        ' tren nhung anh qua dep/ngang (vd EXP rong 276px cao 14px). Doi sang
-                        ' RawLine (13) - bo qua buoc phan tich layout cua Tesseract, on dinh hon
-                        ' nhieu cho dai chu so mong bi cat sat nhu the nay.
-                        Dim psm As PageSegMode = If(numbersOnly, PageSegMode.RawLine, PageSegMode.SingleLine)
-                        Dim raw As String = ""
-                        Try
-                            Using page As Page = _ocrEngine.Process(pix, psm)
-                                raw = page.GetText()
-                            End Using
-                        Catch exOcr As Exception
-                            ' Fallback: neu RawLine van loi voi anh nao do, thu lai bang SingleLine
-                            ' truoc khi bo cuoc hoan toan.
-                            If label <> "" Then Log("[OCR-debug] " & label & " RawLine loi (" & exOcr.Message & "), thu lai SingleLine")
-                            Using page2 As Page = _ocrEngine.Process(pix, PageSegMode.SingleLine)
-                                raw = page2.GetText()
-                            End Using
-                        End Try
-                        If raw Is Nothing Then raw = ""
-                        raw = raw.Trim()
-                        If label <> "" Then
-                            Log("[OCR-debug] " & label & " raw='" & raw & "'")
-                        End If
-                        If Not numbersOnly Then Return raw
-                        Dim sb As New System.Text.StringBuilder()
-                        For Each c As Char In raw
-                            If Char.IsDigit(c) OrElse c = "," OrElse c = "(" OrElse c = ")" OrElse c = " " OrElse c = "/" Then
-                                sb.Append(c)
-                            End If
-                        Next
-                        Return sb.ToString().Trim()
+        Try
+            Using padded
+                ' Buoc 2: Scale (phong to anh de Tesseract de doc hon)
+                Dim scaled As Bitmap = Nothing
+                Try
+                    Dim scaleFactor As Integer = If(padded.Height < 20, 10, If(padded.Height < 30, 8, 4))
+                    scaled = New Bitmap(padded.Width * scaleFactor, padded.Height * scaleFactor)
+                    Using g As Graphics = Graphics.FromImage(scaled)
+                        g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic
+                        g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality
+                        g.DrawImage(padded, New Rectangle(0, 0, scaled.Width, scaled.Height))
                     End Using
+                Catch exScale As Exception
+                    If label <> "" Then Log("[OCR-debug] " & label & " Scale loi (" & exScale.GetType().Name & ": " & exScale.Message & ")")
+                    scaled?.Dispose()
+                    Return ""
+                End Try
+
+                ' Buoc 3: Loc theo MAU CHU thay vi giai tuong phan chung chung: chi giu
+                ' lai pixel gan voi mau chu da chon (GetColorForMode), moi thu khac (nen
+                ' texture, icon, thanh mau gradient...) bi day ve trang. Neu buoc nay loi
+                ' (du lieu pixel bat thuong), CHI bo qua loc mau (dung anh scale tho) thay
+                ' vi huy toan bo lan doc OCR nay.
+                Try
+                    ColorKeyContrastInPlace(scaled, GetColorForMode(mode))
+                Catch exCk As Exception
+                    If label <> "" Then Log("[OCR-debug] " & label & " ColorKey loi (" & exCk.GetType().Name & ": " & exCk.Message & ") - dung anh chua loc")
+                End Try
+
+                ' Buoc 4: Luu ra PNG trong bo nho de nap vao Tesseract (Pix)
+                Dim pngBytes As Byte()
+                Try
+                    Using ms As New MemoryStream()
+                        scaled.Save(ms, System.Drawing.Imaging.ImageFormat.Png)
+                        pngBytes = ms.ToArray()
+                    End Using
+                Catch exSave As Exception
+                    If label <> "" Then Log("[OCR-debug] " & label & " SavePng loi (" & exSave.GetType().Name & ": " & exSave.Message & ")")
+                    Return ""
+                Finally
+                    scaled.Dispose()
+                End Try
+
+                ' Buoc 5: Nap anh vao Tesseract va OCR
+                Using pix As Pix = Pix.LoadFromMemory(pngBytes)
+                    If numbersOnly Then
+                        _ocrEngine.SetVariable("tessedit_char_whitelist", "0123456789,./() ")
+                    Else
+                        _ocrEngine.SetVariable("tessedit_char_whitelist", "")
+                    End If
+                    Dim psm As PageSegMode = If(numbersOnly, PageSegMode.RawLine, PageSegMode.SingleLine)
+                    Dim raw As String = ""
+                    Try
+                        Using page As Page = _ocrEngine.Process(pix, psm)
+                            raw = page.GetText()
+                        End Using
+                    Catch exOcr As Exception
+                        If label <> "" Then Log("[OCR-debug] " & label & " RawLine loi (" & exOcr.Message & "), thu lai SingleLine")
+                        Using page2 As Page = _ocrEngine.Process(pix, PageSegMode.SingleLine)
+                            raw = page2.GetText()
+                        End Using
+                    End Try
+                    If raw Is Nothing Then raw = ""
+                    raw = raw.Trim()
+                    If label <> "" Then
+                        Log("[OCR-debug] " & label & " raw='" & raw & "'")
+                    End If
+                    If Not numbersOnly Then Return raw
+                    Dim sb As New System.Text.StringBuilder()
+                    For Each c As Char In raw
+                        If Char.IsDigit(c) OrElse c = "," OrElse c = "(" OrElse c = ")" OrElse c = " " OrElse c = "/" Then
+                            sb.Append(c)
+                        End If
+                    Next
+                    Return sb.ToString().Trim()
                 End Using
             End Using
         Catch ex As Exception
-            If label <> "" Then Log("[OCR-debug] " & label & " loi: " & ex.Message)
+            ' Bat du phong cho bat ky buoc nao chua duoc boc rieng o tren.
+            If label <> "" Then Log("[OCR-debug] " & label & " loi khac: " & ex.GetType().Name & ": " & ex.Message)
             Return ""
         End Try
     End Function
 
-    ' Them vien nen quanh anh truoc khi OCR - mau nen uoc luong tu trung binh 4 goc
-    ' anh goc (thuong la nen, khong phai chu).
     Private Function PadBitmap(src As Bitmap, pad As Integer) As Bitmap
         Dim c1 As Color = src.GetPixel(0, 0)
         Dim c2 As Color = src.GetPixel(src.Width - 1, 0)
         Dim c3 As Color = src.GetPixel(0, src.Height - 1)
         Dim c4 As Color = src.GetPixel(src.Width - 1, src.Height - 1)
         Dim bg As Color = Color.FromArgb(
-            CInt((c1.R + c2.R + c3.R + c4.R) / 4),
-            CInt((c1.G + c2.G + c3.G + c4.G) / 4),
-            CInt((c1.B + c2.B + c3.B + c4.B) / 4))
+            SafeByte((c1.R + c2.R + c3.R + c4.R) / 4.0R),
+            SafeByte((c1.G + c2.G + c3.G + c4.G) / 4.0R),
+            SafeByte((c1.B + c2.B + c3.B + c4.B) / 4.0R))
         Dim dst As New Bitmap(src.Width + pad * 2, src.Height + pad * 2)
         Using g As Graphics = Graphics.FromImage(dst)
             g.Clear(bg)
@@ -630,85 +547,95 @@ Public Class VLTKWebBotForm
         Return dst
     End Function
 
-    ' Gian tuong phan ve grayscale theo min/max do sang thuc te cua vung - KHONG
-    ' ep cung ve 0/255 nhu nhi phan hoa, nen van giu duoc net chu mo (anti-alias)
-    ' ma OCR (dac biet la mo hinh LSTM) doc tot hon la anh den/trang thuan.
-    Private Sub StretchContrastInPlace(bmp As Bitmap)
+    ' ------------------------------------------------------------------
+    '  LOC THEO MAU CHU (thay the StretchContrastInPlace cu):
+    '  Voi moi pixel, tinh khoang cach mau (Euclid trong khong gian RGB) toi
+    '  targetColor (mau chu da chon bang nut "..."). Pixel CANG GIONG mau
+    '  chu -> CANG DEN (gia tri gray thap), pixel CANG KHAC -> CANG TRANG.
+    '  Nho vay du nen phia sau co nhieu chi tiet (texture da/la cay o Ban do,
+    '  hinh nen hong o EXP...) hay co icon do/bac o canh Vang/Vkhoa/Bac, thi
+    '  cac pixel do van bi day ve trang (vi mau cua chung khac mau chu), chi
+    '  con lai net chu duoc giu lai ro net cho Tesseract - khac han voi
+    '  StretchContrastInPlace cu (chi giai tuong phan SANG/TOI toan cuc, nen
+    '  khong phan biet duoc "vung nhieu chi tiet" voi "vung la chu").
+    '
+    '  maxDist duoc uoc luong DONG theo do lech mau lon nhat thuc te trong
+    '  anh (thay vi hang so co dinh) de tu thich nghi voi tung game/theme
+    '  mau khac nhau ma khong can chinh tay.
+    ' ------------------------------------------------------------------
+    ' Convert an toan Double -> Byte, luon clamp ve [0,255] va xu ly ca truong hop
+    ' NaN/Infinity (neu co, tra ve 0) - tranh hoan toan OverflowException ma
+    ' CByte(CInt(...)) truoc day co the nem ra khi gia tri vuot bien do lam tron
+    ' so thuc hoac du lieu pixel bat thuong.
+    Private Function SafeByte(v As Double) As Byte
+        If Double.IsNaN(v) OrElse Double.IsInfinity(v) Then Return 0
+        If v <= 0.0R Then Return 0
+        If v >= 255.0R Then Return 255
+        Return CByte(v)
+    End Function
+
+    Private Sub ColorKeyContrastInPlace(bmp As Bitmap, targetColor As Color)
         Dim rect As New Rectangle(0, 0, bmp.Width, bmp.Height)
         Dim bd As BitmapData = bmp.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb)
-        Dim len As Integer = bd.Stride * bmp.Height
-        Dim buf(len - 1) As Byte
-        Marshal.Copy(bd.Scan0, buf, 0, len)
+        Try
+            Dim len As Integer = bd.Stride * bmp.Height
+            Dim buf(len - 1) As Byte
+            Marshal.Copy(bd.Scan0, buf, 0, len)
 
-        Dim minLum As Integer = 255
-        Dim maxLum As Integer = 0
-        For y As Integer = 0 To bmp.Height - 1
-            Dim rowStart As Integer = y * bd.Stride
-            For x As Integer = 0 To bmp.Width - 1
-                Dim i As Integer = rowStart + x * 4
-                Dim lum As Integer = (CInt(buf(i)) + CInt(buf(i + 1)) + CInt(buf(i + 2))) \ 3
-                If lum < minLum Then minLum = lum
-                If lum > maxLum Then maxLum = lum
+            Dim tr As Integer = targetColor.R, tg As Integer = targetColor.G, tb As Integer = targetColor.B
+
+            ' Buoc 1: tinh khoang cach mau tung pixel toi targetColor, luu lai va
+            ' tim max de dong bo thang do tu 0..maxDist ve 0..255.
+            Dim npix As Integer = bmp.Width * bmp.Height
+            Dim dist(npix - 1) As Double
+            Dim maxDist As Double = 1.0R ' tranh chia 0
+            Dim idx As Integer = 0
+            For y As Integer = 0 To bmp.Height - 1
+                Dim rowStart As Integer = y * bd.Stride
+                For x As Integer = 0 To bmp.Width - 1
+                    Dim i As Integer = rowStart + x * 4
+                    Dim dr As Double = CInt(buf(i + 2)) - tr   ' BGRA trong bo nho GDI+
+                    Dim dg As Double = CInt(buf(i + 1)) - tg
+                    Dim db As Double = CInt(buf(i)) - tb
+                    Dim d As Double = Math.Sqrt(dr * dr + dg * dg + db * db)
+                    dist(idx) = d
+                    If d > maxDist Then maxDist = d
+                    idx += 1
+                Next
             Next
-        Next
 
-        If maxLum - minLum < 15 Then
+            ' Buoc 2: dung phan vi 85% (thay vi max tuyet doi, de tranh 1-2 pixel
+            ' nhieu/outlier keo gian toan bo thang do) lam moc "khac mau chu hoan
+            ' toan" -> gray = 255 (trang).
+            Dim sorted(npix - 1) As Double
+            Array.Copy(dist, sorted, npix)
+            Array.Sort(sorted)
+            Dim p85idx As Integer = CInt(npix * 0.85)
+            If p85idx >= npix Then p85idx = npix - 1
+            Dim distCeil As Double = Math.Max(sorted(p85idx), 30.0R) ' toi thieu 30 de khong qua nhay
+
+            idx = 0
+            For y As Integer = 0 To bmp.Height - 1
+                Dim rowStart As Integer = y * bd.Stride
+                For x As Integer = 0 To bmp.Width - 1
+                    Dim i As Integer = rowStart + x * 4
+                    Dim ratio As Double = Math.Min(1.0R, dist(idx) / distCeil)
+                    Dim gray As Byte = SafeByte(ratio * 255.0R)
+                    buf(i) = gray : buf(i + 1) = gray : buf(i + 2) = gray
+                    idx += 1
+                Next
+            Next
+
+            Marshal.Copy(buf, 0, bd.Scan0, len)
+        Finally
             bmp.UnlockBits(bd)
-            Return ' anh qua "phang" (khong co tuong phan) - giu nguyen, tranh chia cho so gan 0
-        End If
-
-        For y As Integer = 0 To bmp.Height - 1
-            Dim rowStart As Integer = y * bd.Stride
-            For x As Integer = 0 To bmp.Width - 1
-                Dim i As Integer = rowStart + x * 4
-                Dim lum As Integer = (CInt(buf(i)) + CInt(buf(i + 1)) + CInt(buf(i + 2))) \ 3
-                Dim stretched As Integer = CInt((lum - minLum) * 255.0 / (maxLum - minLum))
-                stretched = Math.Max(0, Math.Min(255, stretched))
-                Dim v As Byte = CByte(stretched)
-                buf(i) = v : buf(i + 1) = v : buf(i + 2) = v
-            Next
-        Next
-        Marshal.Copy(buf, 0, bd.Scan0, len)
-        bmp.UnlockBits(bd)
+        End Try
     End Sub
 #End Region
 
-#Region "CDP Input Dispatch (click / phim gui vao trang web)"
-    ' Dung Chrome DevTools Protocol de gui su kien chuot/phim THAT su vao trang,
-    ' dang tin cay hon nhieu so voi JS dispatchEvent thong thuong (nhieu game
-    ' canvas/WebGL bo qua synthetic event cua JS nhung van nhan CDP input).
-    Private Async Function CdpClickAt(x As Integer, y As Integer) As Task
-        If Not _coreReady OrElse wv.CoreWebView2 Is Nothing Then Return
-        Try
-            Dim down As String = "{""type"":""mousePressed"",""x"":" & x & ",""y"":" & y & ",""button"":""left"",""clickCount"":1}"
-            Await wv.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent", down)
-            Dim up As String = "{""type"":""mouseReleased"",""x"":" & x & ",""y"":" & y & ",""button"":""left"",""clickCount"":1}"
-            Await wv.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchMouseEvent", up)
-        Catch ex As Exception
-            Log("[CDP] Loi click: " & ex.Message)
-        End Try
-    End Function
-
-    Private Async Function CdpPressKey(winVk As Integer, keyText As String) As Task
-        If Not _coreReady OrElse wv.CoreWebView2 Is Nothing Then Return
-        Try
-            Dim down As String = "{""type"":""keyDown"",""windowsVirtualKeyCode"":" & winVk & ",""key"":""" & keyText & """}"
-            Await wv.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent", down)
-            Dim up As String = "{""type"":""keyUp"",""windowsVirtualKeyCode"":" & winVk & ",""key"":""" & keyText & """}"
-            Await wv.CoreWebView2.CallDevToolsProtocolMethodAsync("Input.dispatchKeyEvent", up)
-        Catch ex As Exception
-            Log("[CDP] Loi phim: " & ex.Message)
-        End Try
-    End Function
-#End Region
-
-#Region "Debug Save (xem truc tiep anh da crop)"
+#Region "Debug Save"
     Private Async Sub OnDebugSaveClick(s As Object, e As EventArgs)
-        If Not _coreReady OrElse wv.CoreWebView2 Is Nothing Then
-            Log("[Debug] WebView2 chua san sang.")
-            Return
-        End If
-        Dim full As Bitmap = Await CaptureFull()
+        Dim full As Bitmap = Await _game.CaptureFullAsync()
         If full Is Nothing Then
             Log("[Debug] Khong chup duoc anh.")
             Return
@@ -727,7 +654,6 @@ Public Class VLTKWebBotForm
             SaveCropDebug(dir, "map", full, txtMapX, txtMapY, txtMapW, txtMapH)
 
             Log("[Debug] Da luu anh vao: " & dir & "  (full.png + hp/vang/vkhoa/bac/exp/coord/map .png)")
-            Log("[Debug] Mo thu muc do de xem tung anh crop co trung dung con so khong.")
         Catch ex As Exception
             Log("[Debug] Loi luu anh: " & ex.Message)
         Finally
@@ -748,57 +674,81 @@ Public Class VLTKWebBotForm
 #Region "Timers - Stat & Auto Combat"
     Private Async Sub OnStatTick(s As Object, e As EventArgs)
         If Not _running Then Return
-        Dim full As Bitmap = Await CaptureFull()
+        Dim full As Bitmap = Await _game.CaptureFullAsync()
         If full Is Nothing Then Return
         _lastFullCap?.Dispose()
         _lastFullCap = full
 
         Using hpCrop As Bitmap = CropSafe(full, ParseInt(txtHpX.Text), ParseInt(txtHpY.Text), ParseInt(txtHpW.Text), ParseInt(txtHpH.Text))
-            Dim hp As Integer = ReadBarPctFromBmp(hpCrop)
-            lblHpVal.Text = hp & "%" : pbHp.Value = Math.Max(0, Math.Min(100, hp))
+            If _hpPctExact.HasValue Then
+                lblHpVal.Text = _hpPctExact.Value & "%" : pbHp.Value = _hpPctExact.Value
+            Else
+                Dim hp As Integer = ReadBarPctFromBmp(hpCrop)
+                lblHpVal.Text = hp & "%" : pbHp.Value = Math.Max(0, Math.Min(100, hp))
+            End If
         End Using
         Using expCrop As Bitmap = CropSafe(full, ParseInt(txtExpX.Text), ParseInt(txtExpY.Text), ParseInt(txtExpW.Text), ParseInt(txtExpH.Text))
-            Dim ep As Integer = ReadBarPctFromBmp(expCrop)
-            lblExpVal.Text = ep & "%" : pbExp.Value = Math.Max(0, Math.Min(100, ep))
+            If _expPctExact.HasValue Then
+                lblExpVal.Text = _expPctExact.Value & "%" : pbExp.Value = _expPctExact.Value
+            Else
+                Dim ep As Integer = ReadBarPctFromBmp(expCrop)
+                lblExpVal.Text = ep & "%" : pbExp.Value = Math.Max(0, Math.Min(100, ep))
+            End If
         End Using
 
         If _ocrEngine IsNot Nothing Then
             Using coordCrop As Bitmap = CropSafe(full, ParseInt(txtCoordX.Text), ParseInt(txtCoordY.Text), ParseInt(txtCoordW.Text), ParseInt(txtCoordH.Text))
-                lblCoordVal.Text = OcrFromBmp(coordCrop, True)
+                lblCoordVal.Text = OcrFromBmp(coordCrop, True, "coord")
             End Using
             Using mapCrop As Bitmap = CropSafe(full, ParseInt(txtMapX.Text), ParseInt(txtMapY.Text), ParseInt(txtMapW.Text), ParseInt(txtMapH.Text))
-                lblMapVal.Text = OcrFromBmp(mapCrop, False)
+                lblMapVal.Text = OcrFromBmp(mapCrop, False, "map")
             End Using
 
-            ' Vang / Vang khoa / Bac la so dem tinh (khong phai thanh %) -> chi doc bang OCR,
-            ' throttle 1/3 tick vi OCR nang hon nhieu so voi scan mau.
             _ocrStatCounter = (_ocrStatCounter + 1) Mod 3
             If _ocrStatCounter = 0 Then
                 Using hpCrop2 As Bitmap = CropSafe(full, ParseInt(txtHpX.Text), ParseInt(txtHpY.Text), ParseInt(txtHpW.Text), ParseInt(txtHpH.Text))
-                    lblHpNum.Text = OcrFromBmp(hpCrop2, True, "HP-so")
+                    lblHpNum.Text = OcrFromBmp(hpCrop2, True, "hp", "HP-so")
                 End Using
                 Using expCrop2 As Bitmap = CropSafe(full, ParseInt(txtExpX.Text), ParseInt(txtExpY.Text), ParseInt(txtExpW.Text), ParseInt(txtExpH.Text))
-                    lblExpNum.Text = OcrFromBmp(expCrop2, True, "EXP-so")
+                    lblExpNum.Text = OcrFromBmp(expCrop2, True, "exp", "EXP-so")
                 End Using
+
+                ' HP/EXP thuong hien dang "hien tai / toi da" - neu doc duoc ca 2 so,
+                ' dung chung de tinh % CHINH XAC thay cho uoc luong theo mau pixel
+                ' (uoc luong pixel de bi lech vi vien/bong/gradient cua thanh bar).
+                Dim hpCur As Double, hpMax As Double
+                If TryParseCurrentMax(lblHpNum.Text, hpCur, hpMax) Then
+                    Dim hpPct As Integer = CInt(Math.Max(0.0R, Math.Min(100.0R, hpCur * 100.0R / hpMax)))
+                    _hpPctExact = hpPct
+                    lblHpVal.Text = hpPct & "%" : pbHp.Value = hpPct
+                    Log("[Stat] HP chinh xac: " & hpCur & " / " & hpMax & " = " & hpPct & "%")
+                End If
+                Dim epCur As Double, epMax As Double
+                If TryParseCurrentMax(lblExpNum.Text, epCur, epMax) Then
+                    Dim epPct As Integer = CInt(Math.Max(0.0R, Math.Min(100.0R, epCur * 100.0R / epMax)))
+                    _expPctExact = epPct
+                    lblExpVal.Text = epPct & "%" : pbExp.Value = epPct
+                    Log("[Stat] EXP chinh xac: " & epCur & " / " & epMax & " = " & epPct & "%")
+                End If
+
                 Using vangCrop As Bitmap = CropSafe(full, ParseInt(txtVangX.Text), ParseInt(txtVangY.Text), ParseInt(txtVangW.Text), ParseInt(txtVangH.Text))
-                    lblVangVal.Text = OcrFromBmp(vangCrop, True, "Vang")
+                    lblVangVal.Text = OcrFromBmp(vangCrop, True, "vang", "Vang")
                 End Using
                 Using vkhoaCrop As Bitmap = CropSafe(full, ParseInt(txtVkhoaX.Text), ParseInt(txtVkhoaY.Text), ParseInt(txtVkhoaW.Text), ParseInt(txtVkhoaH.Text))
-                    lblVkhoaVal.Text = OcrFromBmp(vkhoaCrop, True, "Vkhoa")
+                    lblVkhoaVal.Text = OcrFromBmp(vkhoaCrop, True, "vkhoa", "Vkhoa")
                 End Using
                 Using bacCrop As Bitmap = CropSafe(full, ParseInt(txtBacX.Text), ParseInt(txtBacY.Text), ParseInt(txtBacW.Text), ParseInt(txtBacH.Text))
-                    lblBacVal.Text = OcrFromBmp(bacCrop, True, "Bac")
+                    lblBacVal.Text = OcrFromBmp(bacCrop, True, "bac", "Bac")
                 End Using
             End If
         End If
 
-        ' Dung dan khi HP thap
         If chkUseHpPotion.Checked Then
             Dim hpNow As Integer = pbHp.Value
             If hpNow > 0 AndAlso hpNow < CInt(numHpPotionPct.Value) Then
                 Dim keyChar As String = If(txtHpPotionKey.Text.Length > 0, txtHpPotionKey.Text.Substring(0, 1).ToUpper(), "H")
                 Dim vk As Integer = AscW(keyChar)
-                Await CdpPressKey(vk, keyChar)
+                Await _game.CdpPressKey(vk, keyChar)
                 Log("[Auto] HP thap (" & hpNow & "%) -> dung dan (phim " & keyChar & ")")
             End If
         End If
@@ -808,14 +758,14 @@ Public Class VLTKWebBotForm
         If Not _running Then Return
         Try
             If chkAutoAttack.Checked Then
-                Await CdpClickAt(_atkPoint.X, _atkPoint.Y)
+                Await _game.CdpClickAt(_atkPoint.X, _atkPoint.Y)
                 Log("[Auto] Attack click @ (" & _atkPoint.X & "," & _atkPoint.Y & ")")
             End If
             If chkAutoSkill.Checked Then
                 For i As Integer = 0 To clbSkills.Items.Count - 1
                     If clbSkills.GetItemChecked(i) Then
-                        Dim vk As Integer = Keys.D1 + i ' phim so 1..5
-                        Await CdpPressKey(vk, (i + 1).ToString())
+                        Dim vk As Integer = Keys.D1 + i
+                        Await _game.CdpPressKey(vk, (i + 1).ToString())
                     End If
                 Next
             End If
@@ -827,8 +777,8 @@ Public Class VLTKWebBotForm
 
 #Region "Start / Stop"
     Private Sub OnStartStopClick(s As Object, e As EventArgs)
-        If Not _coreReady Then
-            Log("[Start] WebView2 chua san sang.")
+        If Not _game.CoreReady Then
+            Log("[Start] WebView2 (cua so Game) chua san sang.")
             Return
         End If
         _running = Not _running
@@ -851,8 +801,12 @@ Public Class VLTKWebBotForm
 
 #Region "Log"
     Private Sub Log(msg As String)
+        If txtLog.InvokeRequired Then
+            txtLog.Invoke(Sub() Log(msg))
+            Return
+        End If
         Dim line As String = "[" & DateTime.Now.ToString("HH:mm:ss") & "] " & msg
-        If txtLog.Text.Length > 40000 Then txtLog.Text = "" ' tranh phinh to qua muc
+        If txtLog.Text.Length > 40000 Then txtLog.Text = ""
         txtLog.AppendText(line & vbCrLf)
     End Sub
 #End Region
@@ -863,10 +817,67 @@ Public Class VLTKWebBotForm
         tmrAuto?.Stop()
         _lastFullCap?.Dispose()
         _ocrEngine?.Dispose()
-        ClosePickOverlay()
+        _game?.Close()
     End Sub
 #End Region
 
+End Class
+
+' ============================================================================
+'  Dialog nho de "hut mau" (eyedropper): hien anh crop da phong to, nguoi
+'  dung bam vao dung pixel chu can lay mau chu.
+' ============================================================================
+Public Class ColorSamplerDialog
+    Inherits Form
+
+    Private _pic As PictureBox
+    Private _scale As Integer
+    Private _result As Color? = Nothing
+
+    Private Sub New(src As Bitmap)
+        Me.Text = "Bam vao mau chu can lay (Esc de huy)"
+        Me.FormBorderStyle = FormBorderStyle.FixedDialog
+        Me.MaximizeBox = False : Me.MinimizeBox = False
+        Me.StartPosition = FormStartPosition.CenterScreen
+        Me.KeyPreview = True
+
+        _scale = Math.Max(4, Math.Min(20, 400 \ Math.Max(1, src.Width)))
+        Dim big As New Bitmap(src.Width * _scale, src.Height * _scale)
+        Using g As Graphics = Graphics.FromImage(big)
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor
+            g.DrawImage(src, New Rectangle(0, 0, big.Width, big.Height))
+        End Using
+
+        _pic = New PictureBox() With {.Image = big, .SizeMode = PictureBoxSizeMode.AutoSize,
+                                       .Location = New System.Drawing.Point(8, 8), .Cursor = Cursors.Cross}
+        AddHandler _pic.MouseClick, AddressOf OnPicClick
+        Me.Controls.Add(_pic)
+        Me.ClientSize = New System.Drawing.Size(big.Width + 16, big.Height + 16)
+        AddHandler Me.KeyDown, Sub(s2, e2)
+                                    If e2.KeyCode = Keys.Escape Then
+                                        _result = Nothing
+                                        Me.DialogResult = DialogResult.Cancel
+                                        Me.Close()
+                                    End If
+                                End Sub
+    End Sub
+
+    Private Sub OnPicClick(s As Object, e As MouseEventArgs)
+        Dim bmp As Bitmap = TryCast(_pic.Image, Bitmap)
+        If bmp Is Nothing Then Return
+        Dim px As Integer = Math.Max(0, Math.Min(bmp.Width - 1, e.X))
+        Dim py As Integer = Math.Max(0, Math.Min(bmp.Height - 1, e.Y))
+        _result = bmp.GetPixel(px, py)
+        Me.DialogResult = DialogResult.OK
+        Me.Close()
+    End Sub
+
+    Public Shared Function PickColor(crop As Bitmap) As Color?
+        Using dlg As New ColorSamplerDialog(crop)
+            dlg.ShowDialog()
+            Return dlg._result
+        End Using
+    End Function
 End Class
 
 Module Program
@@ -875,6 +886,17 @@ Module Program
         Application.EnableVisualStyles()
         Application.SetCompatibleTextRenderingDefault(False)
         Application.SetHighDpiMode(HighDpiMode.SystemAware)
-        Application.Run(New VLTKWebBotForm())
+
+        Dim gameForm As New GameForm()
+        Dim ctrlForm As New VLTKWebBotForm(gameForm)
+
+        gameForm.Show()
+        ctrlForm.Show()
+
+        ' Dong 1 trong 2 cua so thi dong ca cai con lai.
+        AddHandler gameForm.FormClosed, Sub() If Not ctrlForm.IsDisposed Then ctrlForm.Close()
+        AddHandler ctrlForm.FormClosed, Sub() If Not gameForm.IsDisposed Then gameForm.Close()
+
+        Application.Run(ctrlForm)
     End Sub
 End Module
