@@ -254,10 +254,23 @@ Public Class GameForm
                 scaleX = shot.Width / CDbl(over.Width)
                 scaleY = shot.Height / CDbl(over.Height)
             End If
+            RaiseEvent LogMessage("[Pick-debug] shot=" & If(shot Is Nothing, "null", shot.Width & "x" & shot.Height) &
+                " overlay=" & over.Width & "x" & over.Height & " scale=" & scaleX.ToString("0.000") & "," & scaleY.ToString("0.000"))
 
             If isPoint Then
-                Dim p As System.Drawing.Point = me2.Location
+                ' TRUOC DAY: dung thang me2.Location (toa do logic cua overlay)
+                ' ma KHONG quy doi ve toa do thuc trong anh chup (co the khac
+                ' nhau neu man hinh dang DPI scale != 100%, hoac cua so Game
+                ' vua bi resize) - khien diem Auto-Attack bi LECH so voi noi
+                ' nguoi dung thuc su bam. Ap dung scaleX/scaleY giong nhu
+                ' nhanh chon vung ben duoi de dong bo.
+                Dim rawP As System.Drawing.Point = me2.Location
+                Dim p As New System.Drawing.Point(CInt(rawP.X * scaleX), CInt(rawP.Y * scaleY))
                 ClosePickOverlay()
+                If Math.Abs(scaleX - 1.0R) > 0.01R OrElse Math.Abs(scaleY - 1.0R) > 0.01R Then
+                    RaiseEvent LogMessage("[Pick] Da quy doi DPI diem: scaleX=" & scaleX.ToString("0.00") & " scaleY=" & scaleY.ToString("0.00") &
+                        " (raw=" & rawP.X & "," & rawP.Y & " -> " & p.X & "," & p.Y & ")")
+                End If
                 tcs.TrySetResult(New Rectangle(p.X, p.Y, 0, 0))
             Else
                 selRect = MakeRect(startPt, me2.Location)

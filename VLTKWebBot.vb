@@ -4,6 +4,7 @@ Imports System.Drawing
 Imports System.Drawing.Imaging
 Imports System.IO
 Imports System.Runtime.InteropServices
+Imports System.Text.Json
 Imports System.Threading.Tasks
 Imports System.Windows.Forms
 Imports Tesseract
@@ -22,12 +23,59 @@ Imports Tesseract
 '  Ngoai ra bo sung ham loc theo MAU CHU (ColorKeyContrastInPlace) thay cho
 '  StretchContrastInPlace cu - xem chi tiet trong Region "OCR".
 ' ============================================================================
+' Luu lai toan bo cac vung/diem da Pick + cai dat Auto Combat + hoi chieu
+' skill, de KHONG BI MAT khi dong/mo lai app (truoc day moi lan mo lai app
+' la tat ca ve 0, kem ca diem Auto-Attack -> bam trung diem mac dinh
+' (400,300) khong lien quan gi den nhan vat, khien nhan vat "chay lung tung"
+' thay vi danh quanh cho da chon).
+Public Class BotProfile
+    Public Property HpX As Integer
+    Public Property HpY As Integer
+    Public Property HpW As Integer
+    Public Property HpH As Integer
+    Public Property VangX As Integer
+    Public Property VangY As Integer
+    Public Property VangW As Integer
+    Public Property VangH As Integer
+    Public Property VkhoaX As Integer
+    Public Property VkhoaY As Integer
+    Public Property VkhoaW As Integer
+    Public Property VkhoaH As Integer
+    Public Property BacX As Integer
+    Public Property BacY As Integer
+    Public Property BacW As Integer
+    Public Property BacH As Integer
+    Public Property ExpX As Integer
+    Public Property ExpY As Integer
+    Public Property ExpW As Integer
+    Public Property ExpH As Integer
+    Public Property ToaDoX As Integer
+    Public Property ToaDoY As Integer
+    Public Property ToaDoW As Integer
+    Public Property ToaDoH As Integer
+    Public Property BanDoX As Integer
+    Public Property BanDoY As Integer
+    Public Property BanDoW As Integer
+    Public Property BanDoH As Integer
+    Public Property AtkPointX As Integer
+    Public Property AtkPointY As Integer
+    Public Property AtkIntervalMs As Integer
+    Public Property AutoAttack As Boolean
+    Public Property AutoSkill As Boolean
+    Public Property UseHpPotion As Boolean
+    Public Property HpPotionPct As Integer
+    Public Property HpPotionKey As String
+    Public Property SkillOn As Boolean()
+    Public Property SkillCdSec As Double()
+End Class
+
 Public Class VLTKWebBotForm
     Inherits Form
 
     Private _game As GameForm
     Private _running As Boolean = False
     Private _lastFullCap As Bitmap = Nothing
+    Private ReadOnly ProfilePath As String = IO.Path.Combine(AppContext.BaseDirectory, "vltkwebbot_profile.json")
     Private _ocrEngine As TesseractEngine = Nothing
 
     Private btnStart As Button
@@ -76,11 +124,21 @@ Public Class VLTKWebBotForm
 #Region "Fields - Auto Combat"
     Private chkAutoAttack As CheckBox
     Private chkAutoSkill As CheckBox
-    Private clbSkills As CheckedListBox
     Private chkUseHpPotion As CheckBox
     Private numHpPotionPct As NumericUpDown
     Private txtHpPotionKey As TextBox
     Private numAtkIntervalMs As NumericUpDown
+#End Region
+
+#Region "Fields - Ky nang / Hoi chieu (Cooldown)"
+    Private Const SKILL_COUNT As Integer = 5
+    Private chkSkillOn(SKILL_COUNT - 1) As CheckBox
+    Private numSkillCd(SKILL_COUNT - 1) As NumericUpDown ' hoi chieu do nguoi dung khai (giay)
+    Private lblSkillCd(SKILL_COUNT - 1) As Label          ' hien "San sang" hoac so giay con lai
+    Private btnSkillUse(SKILL_COUNT - 1) As Button
+    ' DateTime.MinValue = dang san sang (chua tung dung hoac da het han)
+    Private _skillNextReady(SKILL_COUNT - 1) As DateTime
+    Private tmrSkillCd As Timer
 #End Region
 
 #Region "Fields - Timer"
@@ -94,12 +152,13 @@ Public Class VLTKWebBotForm
         AddHandler _game.StatusChanged, Sub(st) lblStatus.Text = st
 
         Me.Text = "VLTK Web Bot - Dieu khien / Chi so"
-        Me.Size = New System.Drawing.Size(1000, 900)
+        Me.Size = New System.Drawing.Size(1000, 1060)
         Me.StartPosition = FormStartPosition.Manual
         Me.Location = New System.Drawing.Point(1240, 20)
         Me.FormBorderStyle = FormBorderStyle.Sizable
         BuildUI()
         InitOcr()
+        LoadProfile(False)
         AddHandler Me.FormClosing, AddressOf OnFormClosingHandler
     End Sub
 
@@ -110,13 +169,17 @@ Public Class VLTKWebBotForm
         Dim lblTitle As New Label() With {.Text = "Dang dieu khien man hinh Game rieng (cua so khac).",
                                            .Location = New System.Drawing.Point(8, y + 4), .Size = New System.Drawing.Size(420, 18),
                                            .ForeColor = Color.Gray}
-        btnStart = New Button() With {.Text = "START", .Location = New System.Drawing.Point(700, y - 1), .Size = New System.Drawing.Size(90, 26),
+        btnStart = New Button() With {.Text = "START", .Location = New System.Drawing.Point(800, y - 1), .Size = New System.Drawing.Size(90, 26),
                                        .BackColor = Color.FromArgb(60, 140, 60), .ForeColor = Color.White}
         AddHandler btnStart.Click, AddressOf OnStartStopClick
-        Dim btnDebugSave As New Button() With {.Text = "Debug: Luu anh crop", .Location = New System.Drawing.Point(500, y - 1), .Size = New System.Drawing.Size(150, 26)}
+        Dim btnDebugSave As New Button() With {.Text = "Debug: Luu anh crop", .Location = New System.Drawing.Point(460, y - 1), .Size = New System.Drawing.Size(140, 26)}
         AddHandler btnDebugSave.Click, AddressOf OnDebugSaveClick
+        Dim btnSaveProfile As New Button() With {.Text = "Luu Profile", .Location = New System.Drawing.Point(606, y - 1), .Size = New System.Drawing.Size(90, 26)}
+        AddHandler btnSaveProfile.Click, Sub() SaveProfile(True)
+        Dim btnLoadProfile As New Button() With {.Text = "Tai Profile", .Location = New System.Drawing.Point(702, y - 1), .Size = New System.Drawing.Size(90, 26)}
+        AddHandler btnLoadProfile.Click, Sub() LoadProfile(True)
         lblStatus = New Label() With {.Text = "[chua ket noi]", .Location = New System.Drawing.Point(8, y + 26), .Size = New System.Drawing.Size(400, 18)}
-        Me.Controls.AddRange({lblTitle, btnStart, btnDebugSave, lblStatus})
+        Me.Controls.AddRange({lblTitle, btnStart, btnDebugSave, btnSaveProfile, btnLoadProfile, lblStatus})
         y += 52
 
         ' ── Panel: Vung chup (Pick) ───────────────────────────────
@@ -174,20 +237,16 @@ Public Class VLTKWebBotForm
         ' ── Auto Combat ────────────────────────────────────────────
         Dim grpAuto As New GroupBox() With {.Text = "Auto Combat",
                                              .Location = New System.Drawing.Point(8, y),
-                                             .Size = New System.Drawing.Size(966, 130),
+                                             .Size = New System.Drawing.Size(966, 80),
                                              .ForeColor = Color.FromArgb(140, 130, 100)}
         Me.Controls.Add(grpAuto)
 
         chkAutoAttack = New CheckBox() With {.Text = "Auto-Attack (click vao diem da Pick)", .Location = New System.Drawing.Point(10, 22), .Size = New System.Drawing.Size(280, 20)}
-        chkAutoSkill = New CheckBox() With {.Text = "Auto-Skill theo thu tu", .Location = New System.Drawing.Point(10, 48), .Size = New System.Drawing.Size(160, 20)}
-        Dim lblInterval As New Label() With {.Text = "Chu ky (ms):", .Location = New System.Drawing.Point(300, 24), .Size = New System.Drawing.Size(80, 18)}
-        numAtkIntervalMs = New NumericUpDown() With {.Location = New System.Drawing.Point(384, 22), .Size = New System.Drawing.Size(70, 22),
+        chkAutoSkill = New CheckBox() With {.Text = "Auto-Skill (theo hoi chieu o duoi)", .Location = New System.Drawing.Point(10, 48), .Size = New System.Drawing.Size(220, 20)}
+        Dim lblInterval As New Label() With {.Text = "Chu ky Attack (ms):", .Location = New System.Drawing.Point(300, 24), .Size = New System.Drawing.Size(110, 18)}
+        numAtkIntervalMs = New NumericUpDown() With {.Location = New System.Drawing.Point(414, 22), .Size = New System.Drawing.Size(70, 22),
                                                        .Minimum = 200, .Maximum = 10000, .Value = 800, .Increment = 100}
         grpAuto.Controls.AddRange({chkAutoAttack, chkAutoSkill, lblInterval, numAtkIntervalMs})
-
-        clbSkills = New CheckedListBox() With {.Location = New System.Drawing.Point(180, 46), .Size = New System.Drawing.Size(110, 76), .CheckOnClick = True}
-        clbSkills.Items.AddRange({"1 - Skill 1", "2 - Skill 2", "3 - Skill 3", "4 - Skill 4", "5 - Skill 5"})
-        grpAuto.Controls.Add(clbSkills)
 
         chkUseHpPotion = New CheckBox() With {.Text = "Dung dan khi HP <", .Location = New System.Drawing.Point(560, 24), .Size = New System.Drawing.Size(130, 20)}
         numHpPotionPct = New NumericUpDown() With {.Location = New System.Drawing.Point(694, 22), .Size = New System.Drawing.Size(50, 22),
@@ -196,7 +255,32 @@ Public Class VLTKWebBotForm
         txtHpPotionKey = New TextBox() With {.Location = New System.Drawing.Point(800, 21), .Size = New System.Drawing.Size(30, 22), .Text = "H", .MaxLength = 1, .TextAlign = HorizontalAlignment.Center}
         grpAuto.Controls.AddRange({chkUseHpPotion, numHpPotionPct, lblPct, txtHpPotionKey})
 
-        y += 138
+        y += 88
+
+        ' ── Ky nang / Hoi chieu (Cooldown) ─────────────────────────
+        Dim grpSkillCd As New GroupBox() With {.Text = "Ky nang - Hoi chieu (khai bao thoi gian hoi chieu that cua tung skill)",
+                                                 .Location = New System.Drawing.Point(8, y),
+                                                 .Size = New System.Drawing.Size(966, 190),
+                                                 .ForeColor = Color.FromArgb(140, 130, 100)}
+        Me.Controls.Add(grpSkillCd)
+        For i As Integer = 0 To SKILL_COUNT - 1
+            Dim ry As Integer = 24 + i * 30
+            Dim idxCap As Integer = i ' capture cho lambda
+            chkSkillOn(i) = New CheckBox() With {.Text = "Skill " & (i + 1), .Location = New System.Drawing.Point(10, ry), .Size = New System.Drawing.Size(80, 20)}
+            Dim lblCdTitle As New Label() With {.Text = "Hoi chieu (s):", .Location = New System.Drawing.Point(100, ry + 2), .Size = New System.Drawing.Size(90, 18)}
+            numSkillCd(i) = New NumericUpDown() With {.Location = New System.Drawing.Point(192, ry), .Size = New System.Drawing.Size(60, 22),
+                                                        .DecimalPlaces = 1, .Increment = 0.5D, .Minimum = 0.5D, .Maximum = 600D, .Value = 3D}
+            lblSkillCd(i) = New Label() With {.Text = "San sang", .Location = New System.Drawing.Point(266, ry + 2), .Size = New System.Drawing.Size(90, 18),
+                                               .ForeColor = Color.FromArgb(120, 200, 120), .Font = New Font("Segoe UI", 9, FontStyle.Bold)}
+            btnSkillUse(i) = New Button() With {.Text = "Dung ngay", .Location = New System.Drawing.Point(366, ry - 2), .Size = New System.Drawing.Size(84, 24)}
+            AddHandler btnSkillUse(i).Click, Sub() PressSkillManual(idxCap)
+            grpSkillCd.Controls.AddRange({chkSkillOn(i), lblCdTitle, numSkillCd(i), lblSkillCd(i), btnSkillUse(i)})
+        Next
+        Dim lblSkillNote As New Label() With {.Text = "* Nhap dung so giay hoi chieu that cua skill trong game - Auto-Skill se CHI bam khi da het hoi chieu (khong bam don theo Chu ky Attack).",
+                                               .Location = New System.Drawing.Point(10, 24 + SKILL_COUNT * 30 + 2), .Size = New System.Drawing.Size(940, 32), .ForeColor = Color.Gray}
+        grpSkillCd.Controls.Add(lblSkillNote)
+
+        y += 198
 
         ' ── Log ─────────────────────────────────────────────────────
         Dim grpLog As New GroupBox() With {.Text = "Log", .Location = New System.Drawing.Point(8, y), .Size = New System.Drawing.Size(966, 140),
@@ -213,6 +297,17 @@ Public Class VLTKWebBotForm
         tmrAuto = New Timer() With {.Interval = 800}
         AddHandler tmrAuto.Tick, AddressOf OnAutoTick
         AddHandler numAtkIntervalMs.ValueChanged, Sub() tmrAuto.Interval = CInt(numAtkIntervalMs.Value)
+
+        ' Timer rieng cho hien thi dem nguoc hoi chieu - chay doc lap, KHONG
+        ' phu thuoc "Chu ky Attack" (co the cham toi 10s) va KHONG phu thuoc
+        ' trang thai Start/Stop, de nguoi dung xem duoc dem nguoc ngay ca khi
+        ' vua bam "Dung ngay" thu truoc khi Start bot.
+        tmrSkillCd = New Timer() With {.Interval = 100}
+        AddHandler tmrSkillCd.Tick, AddressOf OnSkillCdTick
+        tmrSkillCd.Start()
+        For i As Integer = 0 To SKILL_COUNT - 1
+            _skillNextReady(i) = DateTime.MinValue
+        Next
     End Sub
 
     Private Sub AddPickRow(parent As Control, label As String, y As Integer,
@@ -266,6 +361,93 @@ Public Class VLTKWebBotForm
     End Sub
 #End Region
 
+#Region "Profile (Luu/Tai cac vung Pick + cai dat)"
+    Private Sub SaveProfile(showLog As Boolean)
+        Try
+            Dim p As New BotProfile()
+            p.HpX = ParseInt(txtHpX.Text) : p.HpY = ParseInt(txtHpY.Text) : p.HpW = ParseInt(txtHpW.Text) : p.HpH = ParseInt(txtHpH.Text)
+            p.VangX = ParseInt(txtVangX.Text) : p.VangY = ParseInt(txtVangY.Text) : p.VangW = ParseInt(txtVangW.Text) : p.VangH = ParseInt(txtVangH.Text)
+            p.VkhoaX = ParseInt(txtVkhoaX.Text) : p.VkhoaY = ParseInt(txtVkhoaY.Text) : p.VkhoaW = ParseInt(txtVkhoaW.Text) : p.VkhoaH = ParseInt(txtVkhoaH.Text)
+            p.BacX = ParseInt(txtBacX.Text) : p.BacY = ParseInt(txtBacY.Text) : p.BacW = ParseInt(txtBacW.Text) : p.BacH = ParseInt(txtBacH.Text)
+            p.ExpX = ParseInt(txtExpX.Text) : p.ExpY = ParseInt(txtExpY.Text) : p.ExpW = ParseInt(txtExpW.Text) : p.ExpH = ParseInt(txtExpH.Text)
+            p.ToaDoX = ParseInt(txtCoordX.Text) : p.ToaDoY = ParseInt(txtCoordY.Text) : p.ToaDoW = ParseInt(txtCoordW.Text) : p.ToaDoH = ParseInt(txtCoordH.Text)
+            p.BanDoX = ParseInt(txtMapX.Text) : p.BanDoY = ParseInt(txtMapY.Text) : p.BanDoW = ParseInt(txtMapW.Text) : p.BanDoH = ParseInt(txtMapH.Text)
+            p.AtkPointX = _atkPoint.X : p.AtkPointY = _atkPoint.Y
+            p.AtkIntervalMs = CInt(numAtkIntervalMs.Value)
+            p.AutoAttack = chkAutoAttack.Checked
+            p.AutoSkill = chkAutoSkill.Checked
+            p.UseHpPotion = chkUseHpPotion.Checked
+            p.HpPotionPct = CInt(numHpPotionPct.Value)
+            p.HpPotionKey = txtHpPotionKey.Text
+            Dim skOn(SKILL_COUNT - 1) As Boolean
+            Dim skCd(SKILL_COUNT - 1) As Double
+            For i As Integer = 0 To SKILL_COUNT - 1
+                skOn(i) = chkSkillOn(i).Checked
+                skCd(i) = CDbl(numSkillCd(i).Value)
+            Next
+            p.SkillOn = skOn
+            p.SkillCdSec = skCd
+
+            Dim json As String = JsonSerializer.Serialize(p, New JsonSerializerOptions With {.WriteIndented = True})
+            File.WriteAllText(ProfilePath, json)
+            If showLog Then Log("[Profile] Da luu: " & ProfilePath)
+        Catch ex As Exception
+            If showLog Then Log("[Profile] Loi luu: " & ex.Message)
+        End Try
+    End Sub
+
+    Private Sub LoadProfile(showLog As Boolean)
+        Try
+            If Not File.Exists(ProfilePath) Then
+                If showLog Then Log("[Profile] Chua co file profile de tai (" & ProfilePath & ")")
+                Return
+            End If
+            Dim json As String = File.ReadAllText(ProfilePath)
+            Dim p As BotProfile = JsonSerializer.Deserialize(Of BotProfile)(json)
+            If p Is Nothing Then Return
+
+            txtHpX.Text = p.HpX.ToString() : txtHpY.Text = p.HpY.ToString() : txtHpW.Text = p.HpW.ToString() : txtHpH.Text = p.HpH.ToString()
+            txtVangX.Text = p.VangX.ToString() : txtVangY.Text = p.VangY.ToString() : txtVangW.Text = p.VangW.ToString() : txtVangH.Text = p.VangH.ToString()
+            txtVkhoaX.Text = p.VkhoaX.ToString() : txtVkhoaY.Text = p.VkhoaY.ToString() : txtVkhoaW.Text = p.VkhoaW.ToString() : txtVkhoaH.Text = p.VkhoaH.ToString()
+            txtBacX.Text = p.BacX.ToString() : txtBacY.Text = p.BacY.ToString() : txtBacW.Text = p.BacW.ToString() : txtBacH.Text = p.BacH.ToString()
+            txtExpX.Text = p.ExpX.ToString() : txtExpY.Text = p.ExpY.ToString() : txtExpW.Text = p.ExpW.ToString() : txtExpH.Text = p.ExpH.ToString()
+            txtCoordX.Text = p.ToaDoX.ToString() : txtCoordY.Text = p.ToaDoY.ToString() : txtCoordW.Text = p.ToaDoW.ToString() : txtCoordH.Text = p.ToaDoH.ToString()
+            txtMapX.Text = p.BanDoX.ToString() : txtMapY.Text = p.BanDoY.ToString() : txtMapW.Text = p.BanDoW.ToString() : txtMapH.Text = p.BanDoH.ToString()
+
+            _atkPoint = New System.Drawing.Point(p.AtkPointX, p.AtkPointY)
+            lblAtkPoint.Text = "(" & _atkPoint.X & ", " & _atkPoint.Y & ")"
+
+            If p.AtkIntervalMs >= CInt(numAtkIntervalMs.Minimum) AndAlso p.AtkIntervalMs <= CInt(numAtkIntervalMs.Maximum) Then
+                numAtkIntervalMs.Value = p.AtkIntervalMs
+            End If
+            chkAutoAttack.Checked = p.AutoAttack
+            chkAutoSkill.Checked = p.AutoSkill
+            chkUseHpPotion.Checked = p.UseHpPotion
+            If p.HpPotionPct >= CInt(numHpPotionPct.Minimum) AndAlso p.HpPotionPct <= CInt(numHpPotionPct.Maximum) Then
+                numHpPotionPct.Value = p.HpPotionPct
+            End If
+            If Not String.IsNullOrEmpty(p.HpPotionKey) Then txtHpPotionKey.Text = p.HpPotionKey.Substring(0, 1)
+
+            If p.SkillOn IsNot Nothing Then
+                For i As Integer = 0 To Math.Min(SKILL_COUNT, p.SkillOn.Length) - 1
+                    chkSkillOn(i).Checked = p.SkillOn(i)
+                Next
+            End If
+            If p.SkillCdSec IsNot Nothing Then
+                For i As Integer = 0 To Math.Min(SKILL_COUNT, p.SkillCdSec.Length) - 1
+                    Dim v As Decimal = CDec(p.SkillCdSec(i))
+                    v = Math.Max(numSkillCd(i).Minimum, Math.Min(numSkillCd(i).Maximum, v))
+                    numSkillCd(i).Value = v
+                Next
+            End If
+
+            If showLog Then Log("[Profile] Da tai: " & ProfilePath)
+        Catch ex As Exception
+            If showLog Then Log("[Profile] Loi tai: " & ex.Message)
+        End Try
+    End Sub
+#End Region
+
 #Region "Pick (goi qua GameForm)"
     Private Async Sub OnPickRegionClick(mode As String, tx As TextBox, ty As TextBox, tw As TextBox, th As TextBox)
         Log("[Pick] Sang cua so Game va keo chon vung cho '" & mode & "'...")
@@ -278,6 +460,7 @@ Public Class VLTKWebBotForm
         tx.Text = r.Value.X.ToString() : ty.Text = r.Value.Y.ToString()
         tw.Text = r.Value.Width.ToString() : th.Text = r.Value.Height.ToString()
         Log("[Pick] " & mode & " = (" & r.Value.X & "," & r.Value.Y & "," & r.Value.Width & "," & r.Value.Height & ")")
+        SaveProfile(False)
     End Sub
 
     Private Async Sub OnPickAtkClick(s As Object, e As EventArgs)
@@ -291,6 +474,7 @@ Public Class VLTKWebBotForm
         _atkPoint = p.Value
         lblAtkPoint.Text = "(" & _atkPoint.X & ", " & _atkPoint.Y & ")"
         Log("[Pick] Diem Auto-Attack = " & lblAtkPoint.Text)
+        SaveProfile(False)
     End Sub
 
     ' Lay mau MAU CHU: chup lai anh hien tai, crop dung vung X/Y/W/H da Pick,
@@ -377,20 +561,31 @@ Public Class VLTKWebBotForm
         Dim leftPart As String = raw.Substring(0, slashIdx)
         Dim rightPart As String = raw.Substring(slashIdx + 1)
 
-        Dim curStr As New System.Text.StringBuilder()
-        For Each ch As Char In leftPart
-            If Char.IsDigit(ch) Then curStr.Append(ch)
-        Next
-        Dim maxStr As New System.Text.StringBuilder()
-        For Each ch As Char In rightPart
-            If Char.IsDigit(ch) Then maxStr.Append(ch)
-        Next
+        Dim curStr As String = FirstDigitRun(leftPart)
+        Dim maxStr As String = FirstDigitRun(rightPart)
 
         If curStr.Length = 0 OrElse maxStr.Length = 0 Then Return False
-        If Not Double.TryParse(curStr.ToString(), curVal) Then Return False
-        If Not Double.TryParse(maxStr.ToString(), maxVal) Then Return False
+        If Not Double.TryParse(curStr, curVal) Then Return False
+        If Not Double.TryParse(maxStr, maxVal) Then Return False
         If maxVal <= 0.0R Then Return False
         Return True
+    End Function
+
+    ' Lay CHUOI SO LIEN TUC DAU TIEN trong s (bo qua khoang trang dau), dung
+    ' cho ca chu OCR bi dinh rac phia sau (VD "5800000000 . 3 2" -> chi lay
+    ' "5800000000", KHONG noi them "3","2" vao lam so bi sai lech hang chuc
+    ' lan nhu truoc).
+    Private Function FirstDigitRun(s As String) As String
+        Dim i As Integer = 0
+        While i < s.Length AndAlso Not Char.IsDigit(s(i))
+            i += 1
+        End While
+        Dim sb As New System.Text.StringBuilder()
+        While i < s.Length AndAlso Char.IsDigit(s(i))
+            sb.Append(s(i))
+            i += 1
+        End While
+        Return sb.ToString()
     End Function
 
     Private Function ReadBarPctFromBmp(bmp As Bitmap) As Integer
@@ -399,15 +594,24 @@ Public Class VLTKWebBotForm
             Dim filled As Integer = 0
             Dim total As Integer = 0
             Dim midY As Integer = bmp.Height \ 2
-            For x As Integer = 0 To bmp.Width - 1
-                Dim c As Color = bmp.GetPixel(x, midY)
-                total += 1
-                ' Coi la "da to mau" neu khong phai mau nen toi/xam (nguong don gian
-                ' dua tren do bao hoa mau - thanh HP/EXP thuong co mau ro net).
-                Dim maxc As Integer = Math.Max(c.R, Math.Max(c.G, c.B))
-                Dim minc As Integer = Math.Min(c.R, Math.Min(c.G, c.B))
-                If maxc - minc > 25 OrElse maxc > 150 Then filled += 1
-            Next
+            Dim rect As New Rectangle(0, 0, bmp.Width, bmp.Height)
+            Dim bd As BitmapData = bmp.LockBits(rect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb)
+            Try
+                Dim rowStart As Integer = midY * bd.Stride
+                Dim buf(3) As Byte
+                For x As Integer = 0 To bmp.Width - 1
+                    Marshal.Copy(bd.Scan0 + rowStart + x * 4, buf, 0, 4)
+                    Dim r As Integer = buf(2), g As Integer = buf(1), b As Integer = buf(0) ' BGRA
+                    total += 1
+                    ' Coi la "da to mau" neu khong phai mau nen toi/xam (nguong don gian
+                    ' dua tren do bao hoa mau - thanh HP/EXP thuong co mau ro net).
+                    Dim maxc As Integer = Math.Max(r, Math.Max(g, b))
+                    Dim minc As Integer = Math.Min(r, Math.Min(g, b))
+                    If maxc - minc > 25 OrElse maxc > 150 Then filled += 1
+                Next
+            Finally
+                bmp.UnlockBits(bd)
+            End Try
             If total = 0 Then Return 0
             Return CInt(filled * 100.0 / total)
         Catch ex As Exception
@@ -531,14 +735,37 @@ Public Class VLTKWebBotForm
     End Function
 
     Private Function PadBitmap(src As Bitmap, pad As Integer) As Bitmap
-        Dim c1 As Color = src.GetPixel(0, 0)
-        Dim c2 As Color = src.GetPixel(src.Width - 1, 0)
-        Dim c3 As Color = src.GetPixel(0, src.Height - 1)
-        Dim c4 As Color = src.GetPixel(src.Width - 1, src.Height - 1)
-        Dim bg As Color = Color.FromArgb(
-            SafeByte((c1.R + c2.R + c3.R + c4.R) / 4.0R),
-            SafeByte((c1.G + c2.G + c3.G + c4.G) / 4.0R),
-            SafeByte((c1.B + c2.B + c3.B + c4.B) / 4.0R))
+        ' Lay mau nen tu 4 goc anh de vien pad dong bo voi nen that, giup OCR
+        ' de doc hon. Boc rieng buoc lay mau nay: neu vi ly do gi do that bai
+        ' (bat ke nguyen nhan), CHI dung mau trang mac dinh thay vi huy ca lan
+        ' doc OCR nay - tranh mat trang du lieu HP/EXP/... vi 1 buoc phu.
+        Dim bg As Color = Color.White
+        Try
+            Dim c1 As Color, c2 As Color, c3 As Color, c4 As Color
+            Dim rect As New Rectangle(0, 0, src.Width, src.Height)
+            Dim bd As BitmapData = src.LockBits(rect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb)
+            Try
+                Dim buf(3) As Byte
+                Dim w As Integer = src.Width, h As Integer = src.Height
+                Dim GetPx = Function(x As Integer, y As Integer) As Color
+                                Dim off As Integer = y * bd.Stride + x * 4
+                                Marshal.Copy(bd.Scan0 + off, buf, 0, 4)
+                                Return Color.FromArgb(buf(3), buf(2), buf(1), buf(0)) ' A,R,G,B (BGRA trong bo nho)
+                            End Function
+                c1 = GetPx(0, 0)
+                c2 = GetPx(w - 1, 0)
+                c3 = GetPx(0, h - 1)
+                c4 = GetPx(w - 1, h - 1)
+            Finally
+                src.UnlockBits(bd)
+            End Try
+            bg = Color.FromArgb(
+                SafeByte((c1.R + c2.R + c3.R + c4.R) / 4.0R),
+                SafeByte((c1.G + c2.G + c3.G + c4.G) / 4.0R),
+                SafeByte((c1.B + c2.B + c3.B + c4.B) / 4.0R))
+        Catch
+            bg = Color.White ' fallback an toan, khong lam hong ca lan doc
+        End Try
         Dim dst As New Bitmap(src.Width + pad * 2, src.Height + pad * 2)
         Using g As Graphics = Graphics.FromImage(dst)
             g.Clear(bg)
@@ -672,17 +899,27 @@ Public Class VLTKWebBotForm
 #End Region
 
 #Region "Timers - Stat & Auto Combat"
+    Private _statTickBusy As Boolean = False
+
     Private Async Sub OnStatTick(s As Object, e As EventArgs)
         If Not _running Then Return
-        Dim full As Bitmap = Await _game.CaptureFullAsync()
-        If full Is Nothing Then Return
-        _lastFullCap?.Dispose()
-        _lastFullCap = full
+        ' Neu tick truoc (OCR/xu ly anh co the mat >600ms) chua xong ma tick
+        ' moi da toi, BO QUA tick nay - tranh chong lan 2 tick cung luc, vi
+        ' 2 tick se cung tranh nhau dispose/dung chung "_lastFullCap" (1 tick
+        ' dispose bitmap trong luc tick kia dang doc no giua chung -> gay loi
+        ' la nhu OverflowException khi thao tac tren bitmap da bi huy).
+        If _statTickBusy Then Return
+        _statTickBusy = True
+        Try
+            Dim full As Bitmap = Await _game.CaptureFullAsync()
+            If full Is Nothing Then Return
+            _lastFullCap?.Dispose()
+            _lastFullCap = full
 
-        Using hpCrop As Bitmap = CropSafe(full, ParseInt(txtHpX.Text), ParseInt(txtHpY.Text), ParseInt(txtHpW.Text), ParseInt(txtHpH.Text))
-            If _hpPctExact.HasValue Then
-                lblHpVal.Text = _hpPctExact.Value & "%" : pbHp.Value = _hpPctExact.Value
-            Else
+            Using hpCrop As Bitmap = CropSafe(full, ParseInt(txtHpX.Text), ParseInt(txtHpY.Text), ParseInt(txtHpW.Text), ParseInt(txtHpH.Text))
+                If _hpPctExact.HasValue Then
+                    lblHpVal.Text = _hpPctExact.Value & "%" : pbHp.Value = _hpPctExact.Value
+                Else
                 Dim hp As Integer = ReadBarPctFromBmp(hpCrop)
                 lblHpVal.Text = hp & "%" : pbHp.Value = Math.Max(0, Math.Min(100, hp))
             End If
@@ -752,6 +989,9 @@ Public Class VLTKWebBotForm
                 Log("[Auto] HP thap (" & hpNow & "%) -> dung dan (phim " & keyChar & ")")
             End If
         End If
+        Finally
+            _statTickBusy = False
+        End Try
     End Sub
 
     Private Async Sub OnAutoTick(s As Object, e As EventArgs)
@@ -762,16 +1002,55 @@ Public Class VLTKWebBotForm
                 Log("[Auto] Attack click @ (" & _atkPoint.X & "," & _atkPoint.Y & ")")
             End If
             If chkAutoSkill.Checked Then
-                For i As Integer = 0 To clbSkills.Items.Count - 1
-                    If clbSkills.GetItemChecked(i) Then
-                        Dim vk As Integer = Keys.D1 + i
-                        Await _game.CdpPressKey(vk, (i + 1).ToString())
+                For i As Integer = 0 To SKILL_COUNT - 1
+                    If chkSkillOn(i).Checked AndAlso DateTime.Now >= _skillNextReady(i) Then
+                        Await PressSkillAsync(i)
                     End If
                 Next
             End If
         Catch ex As Exception
             Log("[Auto] Loi: " & ex.Message)
         End Try
+    End Sub
+
+    ' Bam 1 skill (phim so 1..5) va bat dau dem hoi chieu theo gia tri
+    ' numSkillCd(i) (giay) nguoi dung da khai. Dung chung cho ca Auto-Skill
+    ' va nut "Dung ngay" bam tay.
+    Private Async Function PressSkillAsync(i As Integer) As Task
+        Dim vk As Integer = Keys.D1 + i
+        Await _game.CdpPressKey(vk, (i + 1).ToString())
+        Dim cdSec As Double = CDbl(numSkillCd(i).Value)
+        _skillNextReady(i) = DateTime.Now.AddSeconds(cdSec)
+        Log("[Auto] Dung Skill " & (i + 1) & " - hoi chieu " & cdSec.ToString("0.0") & "s")
+    End Function
+
+    ' Nut "Dung ngay" - bam tay 1 skill de test/dung ngoai luc Auto-Skill,
+    ' hoat dong ngay ca khi bot chua Start, mien la WebView2 da san sang.
+    Private Async Sub PressSkillManual(i As Integer)
+        If Not _game.CoreReady Then
+            Log("[Skill] WebView2 (cua so Game) chua san sang.")
+            Return
+        End If
+        Try
+            Await PressSkillAsync(i)
+        Catch ex As Exception
+            Log("[Skill] Loi khi dung Skill " & (i + 1) & ": " & ex.Message)
+        End Try
+    End Sub
+
+    ' Cap nhat nhan dem nguoc hoi chieu cho ca 5 skill, chay doc lap moi
+    ' 100ms - khong lien quan Start/Stop hay Chu ky Attack.
+    Private Sub OnSkillCdTick(s As Object, e As EventArgs)
+        For i As Integer = 0 To SKILL_COUNT - 1
+            Dim remain As Double = (_skillNextReady(i) - DateTime.Now).TotalSeconds
+            If remain <= 0 Then
+                lblSkillCd(i).Text = "San sang"
+                lblSkillCd(i).ForeColor = Color.FromArgb(120, 200, 120)
+            Else
+                lblSkillCd(i).Text = remain.ToString("0.0") & "s"
+                lblSkillCd(i).ForeColor = Color.FromArgb(230, 140, 60)
+            End If
+        Next
     End Sub
 #End Region
 
@@ -813,6 +1092,7 @@ Public Class VLTKWebBotForm
 
 #Region "Cleanup"
     Private Sub OnFormClosingHandler(s As Object, e As FormClosingEventArgs)
+        SaveProfile(False)
         tmrStat?.Stop()
         tmrAuto?.Stop()
         _lastFullCap?.Dispose()
