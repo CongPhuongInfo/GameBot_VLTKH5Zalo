@@ -57,8 +57,16 @@ Public Class BotProfile
     Public Property BanDoY As Integer
     Public Property BanDoW As Integer
     Public Property BanDoH As Integer
+    ' AtkPointX/Y: GIU LAI de tuong thich nguoc voi profile cu (chi 1 diem).
+    ' AtkX/Y/W/H: vung Auto-Attack moi - neu W/H >= 2 thi bot se click NGAU
+    ' NHIEN 1 diem trong vung nay moi luot, thay vi luon dung 1 toa do co dinh
+    ' (giup "do tim" quanh khu vuc dat quai thay vi bam trung 1 diem).
     Public Property AtkPointX As Integer
     Public Property AtkPointY As Integer
+    Public Property AtkX As Integer
+    Public Property AtkY As Integer
+    Public Property AtkW As Integer
+    Public Property AtkH As Integer
     Public Property AtkIntervalMs As Integer
     Public Property AutoAttack As Boolean
     Public Property AutoSkill As Boolean
@@ -67,6 +75,14 @@ Public Class BotProfile
     Public Property HpPotionKey As String
     Public Property SkillOn As Boolean()
     Public Property SkillCdSec As Double()
+    ' Vung icon Skill (de nhan dien "san sang"/"hoi chieu" qua mau thuc te,
+    ' thay vi chi mu theo bo dem thoi gian nguoi dung khai tay).
+    Public Property SkillX As Integer()
+    Public Property SkillY As Integer()
+    Public Property SkillW As Integer()
+    Public Property SkillH As Integer()
+    Public Property SkillReadyColorArgb As Integer()
+    Public Property SkillColorTolerance As Integer
 End Class
 
 Public Class VLTKWebBotForm
@@ -90,9 +106,11 @@ Public Class VLTKWebBotForm
     Private txtExpX As TextBox, txtExpY As TextBox, txtExpW As TextBox, txtExpH As TextBox, btnPickExp As Button
     Private txtCoordX As TextBox, txtCoordY As TextBox, txtCoordW As TextBox, txtCoordH As TextBox, btnPickCoord As Button
     Private txtMapX As TextBox, txtMapY As TextBox, txtMapW As TextBox, txtMapH As TextBox, btnPickMap As Button
-    Private btnPickAtk As Button
-    Private lblAtkPoint As Label
-    Private _atkPoint As System.Drawing.Point = New System.Drawing.Point(400, 300)
+    ' Vung Auto-Attack: neu W/H >= 2 thi moi luot Attack se click 1 diem
+    ' NGAU NHIEN trong vung nay (thay vi luon 1 toa do co dinh) - giup "do
+    ' tim" quanh khu vuc dat quai neu muc tieu bi lech ra khoi 1 diem duy nhat.
+    Private txtAtkX As TextBox, txtAtkY As TextBox, txtAtkW As TextBox, txtAtkH As TextBox, btnPickAtk As Button
+    Private ReadOnly _rndAtk As New Random()
 
     ' Mau chu muc tieu cho tung vung OCR (dung cho ColorKeyContrastInPlace) +
     ' o mau xem truoc canh nut Pick. Mac dinh doan theo mau thuong gap trong
@@ -139,6 +157,20 @@ Public Class VLTKWebBotForm
     ' DateTime.MinValue = dang san sang (chua tung dung hoac da het han)
     Private _skillNextReady(SKILL_COUNT - 1) As DateTime
     Private tmrSkillCd As Timer
+
+    ' Vung icon Skill (Pick) + mau "San sang" mau chup mau khi icon dang
+    ' dung duoc, dung de SO SANH voi anh thuc te truoc khi bam - neu chua
+    ' Pick vung nay thi Auto-Skill se rot ve hanh vi cu (chi theo timer).
+    Private txtSkillX(SKILL_COUNT - 1) As TextBox
+    Private txtSkillY(SKILL_COUNT - 1) As TextBox
+    Private txtSkillW(SKILL_COUNT - 1) As TextBox
+    Private txtSkillH(SKILL_COUNT - 1) As TextBox
+    Private btnPickSkill(SKILL_COUNT - 1) As Button
+    Private btnSkillColor(SKILL_COUNT - 1) As Button
+    Private skillSwatch(SKILL_COUNT - 1) As Panel
+    Private lblSkillDetect(SKILL_COUNT - 1) As Label
+    Private _colorSkillReady(SKILL_COUNT - 1) As Color
+    Private numSkillColorTol As NumericUpDown
 #End Region
 
 #Region "Fields - Timer"
@@ -152,10 +184,11 @@ Public Class VLTKWebBotForm
         AddHandler _game.StatusChanged, Sub(st) lblStatus.Text = st
 
         Me.Text = "VLTK Web Bot - Dieu khien / Chi so"
-        Me.Size = New System.Drawing.Size(1000, 1060)
+        Me.Size = New System.Drawing.Size(1000, 1120)
         Me.StartPosition = FormStartPosition.Manual
         Me.Location = New System.Drawing.Point(1240, 20)
         Me.FormBorderStyle = FormBorderStyle.Sizable
+        Me.AutoScroll = True ' phong ngua noi dung dai hon man hinh (them dong Pick icon Skill / vung Atk)
         BuildUI()
         InitOcr()
         LoadProfile(False)
@@ -185,7 +218,7 @@ Public Class VLTKWebBotForm
         ' ── Panel: Vung chup (Pick) ───────────────────────────────
         Dim grpPick As New GroupBox() With {.Text = "Vung chup (X, Y, W, H)  [toa do trong WebView2 o cua so Game]",
                                              .Location = New System.Drawing.Point(8, y),
-                                             .Size = New System.Drawing.Size(966, 292),
+                                             .Size = New System.Drawing.Size(966, 340),
                                              .ForeColor = Color.FromArgb(140, 130, 100)}
         Me.Controls.Add(grpPick)
         Dim py As Integer = 20
@@ -196,20 +229,19 @@ Public Class VLTKWebBotForm
         AddPickRow(grpPick, "EXP", py, txtExpX, txtExpY, txtExpW, txtExpH, btnPickExp, "exp", _colorExp) : py += 32
         AddPickRow(grpPick, "Toa do", py, txtCoordX, txtCoordY, txtCoordW, txtCoordH, btnPickCoord, "coord", _colorCoord) : py += 32
         AddPickRow(grpPick, "Ban do", py, txtMapX, txtMapY, txtMapW, txtMapH, btnPickMap, "map", _colorMap) : py += 32
+        ' Vung Auto-Attack: keo chon 1 VUNG (khong con chi 1 diem) - moi luot
+        ' danh bot se click ngau nhien 1 diem trong vung nay.
+        AddPickRow(grpPick, "Atk", py, txtAtkX, txtAtkY, txtAtkW, txtAtkH, btnPickAtk, "atk", Color.FromArgb(255, 90, 90)) : py += 32
 
-        Dim lblAtkTitle As New Label() With {.Text = "Diem click Auto-Attack:", .Location = New System.Drawing.Point(10, py + 6), .Size = New System.Drawing.Size(150, 18)}
-        lblAtkPoint = New Label() With {.Text = "(400, 300)", .Location = New System.Drawing.Point(162, py + 6), .Size = New System.Drawing.Size(90, 18)}
-        btnPickAtk = New Button() With {.Text = "Pick", .Location = New System.Drawing.Point(256, py + 2), .Size = New System.Drawing.Size(80, 24)}
-        AddHandler btnPickAtk.Click, AddressOf OnPickAtkClick
-        grpPick.Controls.AddRange({lblAtkTitle, lblAtkPoint, btnPickAtk})
-
-        Dim lblNote As New Label() With {.Text = "* Bam Pick roi sang cua so Game de keo chon vung (hoac 1 diem cho Auto-Attack)." & vbCrLf &
-                                          "* Nut ""..."" canh moi dong: lay mau MAU CHU tu anh vua chup, dung de loc nen nhieu khi OCR.",
-                                          .Location = New System.Drawing.Point(340, py - 26), .Size = New System.Drawing.Size(600, 40),
+        Dim lblNote As New Label() With {.Text = "* Bam Pick roi sang cua so Game de keo chon vung." & vbCrLf &
+                                          "* Nut ""..."" canh moi dong: lay mau MAU CHU tu anh vua chup, dung de loc nen nhieu khi OCR." & vbCrLf &
+                                          "* Vung ""Atk"": khu vuc de bot click ngau nhien khi Auto-Attack (keo cang rong thi cang de 'do trung' quai bi lech).",
+                                          .Location = New System.Drawing.Point(10, py + 4), .Size = New System.Drawing.Size(940, 44),
                                           .ForeColor = Color.Gray, .Font = New Font("Segoe UI", 8)}
         grpPick.Controls.Add(lblNote)
+        py += 48
 
-        y += 300
+        y += Math.Max(300, py + 20)
 
         ' ── Chi so nhan vat ────────────────────────────────────────
         Dim grpStat As New GroupBox() With {.Text = "Chi so nhan vat",
@@ -241,7 +273,7 @@ Public Class VLTKWebBotForm
                                              .ForeColor = Color.FromArgb(140, 130, 100)}
         Me.Controls.Add(grpAuto)
 
-        chkAutoAttack = New CheckBox() With {.Text = "Auto-Attack (click vao diem da Pick)", .Location = New System.Drawing.Point(10, 22), .Size = New System.Drawing.Size(280, 20)}
+        chkAutoAttack = New CheckBox() With {.Text = "Auto-Attack (click ngau nhien trong vung da Pick)", .Location = New System.Drawing.Point(10, 22), .Size = New System.Drawing.Size(280, 20)}
         chkAutoSkill = New CheckBox() With {.Text = "Auto-Skill (theo hoi chieu o duoi)", .Location = New System.Drawing.Point(10, 48), .Size = New System.Drawing.Size(220, 20)}
         Dim lblInterval As New Label() With {.Text = "Chu ky Attack (ms):", .Location = New System.Drawing.Point(300, 24), .Size = New System.Drawing.Size(110, 18)}
         numAtkIntervalMs = New NumericUpDown() With {.Location = New System.Drawing.Point(414, 22), .Size = New System.Drawing.Size(70, 22),
@@ -258,13 +290,13 @@ Public Class VLTKWebBotForm
         y += 88
 
         ' ── Ky nang / Hoi chieu (Cooldown) ─────────────────────────
-        Dim grpSkillCd As New GroupBox() With {.Text = "Ky nang - Hoi chieu (khai bao thoi gian hoi chieu that cua tung skill)",
+        Dim grpSkillCd As New GroupBox() With {.Text = "Ky nang - Hoi chieu + Nhan dien icon (theo mau, tuy chon)",
                                                  .Location = New System.Drawing.Point(8, y),
-                                                 .Size = New System.Drawing.Size(966, 190),
+                                                 .Size = New System.Drawing.Size(966, 254),
                                                  .ForeColor = Color.FromArgb(140, 130, 100)}
         Me.Controls.Add(grpSkillCd)
         For i As Integer = 0 To SKILL_COUNT - 1
-            Dim ry As Integer = 24 + i * 30
+            Dim ry As Integer = 24 + i * 34
             Dim idxCap As Integer = i ' capture cho lambda
             chkSkillOn(i) = New CheckBox() With {.Text = "Skill " & (i + 1), .Location = New System.Drawing.Point(10, ry), .Size = New System.Drawing.Size(80, 20)}
             Dim lblCdTitle As New Label() With {.Text = "Hoi chieu (s):", .Location = New System.Drawing.Point(100, ry + 2), .Size = New System.Drawing.Size(90, 18)}
@@ -274,13 +306,38 @@ Public Class VLTKWebBotForm
                                                .ForeColor = Color.FromArgb(120, 200, 120), .Font = New Font("Segoe UI", 9, FontStyle.Bold)}
             btnSkillUse(i) = New Button() With {.Text = "Dung ngay", .Location = New System.Drawing.Point(366, ry - 2), .Size = New System.Drawing.Size(84, 24)}
             AddHandler btnSkillUse(i).Click, Sub() PressSkillManual(idxCap)
-            grpSkillCd.Controls.AddRange({chkSkillOn(i), lblCdTitle, numSkillCd(i), lblSkillCd(i), btnSkillUse(i)})
+
+            ' ── Pick vung icon skill + lay mau "San sang" (tuy chon) ──
+            Dim lblIcon As New Label() With {.Text = "Icon:", .Location = New System.Drawing.Point(458, ry + 2), .Size = New System.Drawing.Size(32, 18)}
+            txtSkillX(i) = New TextBox() With {.Location = New System.Drawing.Point(492, ry), .Size = New System.Drawing.Size(38, 22), .Text = "0"}
+            txtSkillY(i) = New TextBox() With {.Location = New System.Drawing.Point(532, ry), .Size = New System.Drawing.Size(38, 22), .Text = "0"}
+            txtSkillW(i) = New TextBox() With {.Location = New System.Drawing.Point(572, ry), .Size = New System.Drawing.Size(38, 22), .Text = "0"}
+            txtSkillH(i) = New TextBox() With {.Location = New System.Drawing.Point(612, ry), .Size = New System.Drawing.Size(38, 22), .Text = "0"}
+            btnPickSkill(i) = New Button() With {.Text = "Pick", .Location = New System.Drawing.Point(654, ry - 1), .Size = New System.Drawing.Size(50, 24)}
+            AddHandler btnPickSkill(i).Click, Sub() OnPickSkillRegionClick(idxCap)
+            skillSwatch(i) = New Panel() With {.Location = New System.Drawing.Point(710, ry + 1), .Size = New System.Drawing.Size(20, 20),
+                                                .BackColor = Color.DimGray, .BorderStyle = BorderStyle.FixedSingle}
+            btnSkillColor(i) = New Button() With {.Text = "...", .Location = New System.Drawing.Point(734, ry - 1), .Size = New System.Drawing.Size(26, 24)}
+            AddHandler btnSkillColor(i).Click, Sub() OnPickSkillColorClick(idxCap)
+            lblSkillDetect(i) = New Label() With {.Text = "(chua Pick icon)", .Location = New System.Drawing.Point(766, ry + 2), .Size = New System.Drawing.Size(190, 18),
+                                                    .ForeColor = Color.Gray, .Font = New Font("Segoe UI", 8)}
+            _colorSkillReady(i) = Color.FromArgb(230, 230, 230)
+
+            grpSkillCd.Controls.AddRange({chkSkillOn(i), lblCdTitle, numSkillCd(i), lblSkillCd(i), btnSkillUse(i),
+                                           lblIcon, txtSkillX(i), txtSkillY(i), txtSkillW(i), txtSkillH(i), btnPickSkill(i),
+                                           skillSwatch(i), btnSkillColor(i), lblSkillDetect(i)})
         Next
-        Dim lblSkillNote As New Label() With {.Text = "* Nhap dung so giay hoi chieu that cua skill trong game - Auto-Skill se CHI bam khi da het hoi chieu (khong bam don theo Chu ky Attack).",
-                                               .Location = New System.Drawing.Point(10, 24 + SKILL_COUNT * 30 + 2), .Size = New System.Drawing.Size(940, 32), .ForeColor = Color.Gray}
+        Dim lblTolTitle As New Label() With {.Text = "Do nhay mau:", .Location = New System.Drawing.Point(10, 24 + SKILL_COUNT * 34 + 2), .Size = New System.Drawing.Size(84, 18), .ForeColor = Color.Gray}
+        numSkillColorTol = New NumericUpDown() With {.Location = New System.Drawing.Point(96, 24 + SKILL_COUNT * 34), .Size = New System.Drawing.Size(56, 22),
+                                                       .Minimum = 5, .Maximum = 200, .Value = 60}
+        grpSkillCd.Controls.AddRange({lblTolTitle, numSkillColorTol})
+
+        Dim lblSkillNote As New Label() With {.Text = "* Hoi chieu (s): van la timer du phong. Neu Pick them vung ""Icon"" + bam ""..."" luc icon DANG SAN SANG de lay mau, Auto-Skill se" & vbCrLf &
+                                               "  CHUP ANH THUC TE va CHI bam khi mau icon con giong mau ""San sang"" đa luu (khong con mu theo timer neu hoi chieu that bi lech). ""Do nhay mau"" cang LON cang de cho la San sang.",
+                                               .Location = New System.Drawing.Point(160, 24 + SKILL_COUNT * 34 + 2), .Size = New System.Drawing.Size(790, 36), .ForeColor = Color.Gray}
         grpSkillCd.Controls.Add(lblSkillNote)
 
-        y += 198
+        y += 262
 
         ' ── Log ─────────────────────────────────────────────────────
         Dim grpLog As New GroupBox() With {.Text = "Log", .Location = New System.Drawing.Point(8, y), .Size = New System.Drawing.Size(966, 140),
@@ -372,7 +429,8 @@ Public Class VLTKWebBotForm
             p.ExpX = ParseInt(txtExpX.Text) : p.ExpY = ParseInt(txtExpY.Text) : p.ExpW = ParseInt(txtExpW.Text) : p.ExpH = ParseInt(txtExpH.Text)
             p.ToaDoX = ParseInt(txtCoordX.Text) : p.ToaDoY = ParseInt(txtCoordY.Text) : p.ToaDoW = ParseInt(txtCoordW.Text) : p.ToaDoH = ParseInt(txtCoordH.Text)
             p.BanDoX = ParseInt(txtMapX.Text) : p.BanDoY = ParseInt(txtMapY.Text) : p.BanDoW = ParseInt(txtMapW.Text) : p.BanDoH = ParseInt(txtMapH.Text)
-            p.AtkPointX = _atkPoint.X : p.AtkPointY = _atkPoint.Y
+            p.AtkX = ParseInt(txtAtkX.Text) : p.AtkY = ParseInt(txtAtkY.Text) : p.AtkW = ParseInt(txtAtkW.Text) : p.AtkH = ParseInt(txtAtkH.Text)
+            p.AtkPointX = p.AtkX : p.AtkPointY = p.AtkY ' tuong thich nguoc voi ban cu chi doc AtkPointX/Y
             p.AtkIntervalMs = CInt(numAtkIntervalMs.Value)
             p.AutoAttack = chkAutoAttack.Checked
             p.AutoSkill = chkAutoSkill.Checked
@@ -381,12 +439,21 @@ Public Class VLTKWebBotForm
             p.HpPotionKey = txtHpPotionKey.Text
             Dim skOn(SKILL_COUNT - 1) As Boolean
             Dim skCd(SKILL_COUNT - 1) As Double
+            Dim skX(SKILL_COUNT - 1) As Integer, skY(SKILL_COUNT - 1) As Integer
+            Dim skW(SKILL_COUNT - 1) As Integer, skH(SKILL_COUNT - 1) As Integer
+            Dim skColor(SKILL_COUNT - 1) As Integer
             For i As Integer = 0 To SKILL_COUNT - 1
                 skOn(i) = chkSkillOn(i).Checked
                 skCd(i) = CDbl(numSkillCd(i).Value)
+                skX(i) = ParseInt(txtSkillX(i).Text) : skY(i) = ParseInt(txtSkillY(i).Text)
+                skW(i) = ParseInt(txtSkillW(i).Text) : skH(i) = ParseInt(txtSkillH(i).Text)
+                skColor(i) = _colorSkillReady(i).ToArgb()
             Next
             p.SkillOn = skOn
             p.SkillCdSec = skCd
+            p.SkillX = skX : p.SkillY = skY : p.SkillW = skW : p.SkillH = skH
+            p.SkillReadyColorArgb = skColor
+            p.SkillColorTolerance = CInt(numSkillColorTol.Value)
 
             Dim json As String = JsonSerializer.Serialize(p, New JsonSerializerOptions With {.WriteIndented = True})
             File.WriteAllText(ProfilePath, json)
@@ -414,8 +481,16 @@ Public Class VLTKWebBotForm
             txtCoordX.Text = p.ToaDoX.ToString() : txtCoordY.Text = p.ToaDoY.ToString() : txtCoordW.Text = p.ToaDoW.ToString() : txtCoordH.Text = p.ToaDoH.ToString()
             txtMapX.Text = p.BanDoX.ToString() : txtMapY.Text = p.BanDoY.ToString() : txtMapW.Text = p.BanDoW.ToString() : txtMapH.Text = p.BanDoH.ToString()
 
-            _atkPoint = New System.Drawing.Point(p.AtkPointX, p.AtkPointY)
-            lblAtkPoint.Text = "(" & _atkPoint.X & ", " & _atkPoint.Y & ")"
+            ' Tuong thich nguoc: profile cu chi co AtkPointX/Y (1 diem, W/H=0
+            ' vi khong ton tai). Profile moi co them AtkW/AtkH -> uu tien dung
+            ' neu co (>0), khong thi rot ve diem cu.
+            If p.AtkW > 0 OrElse p.AtkH > 0 Then
+                txtAtkX.Text = p.AtkX.ToString() : txtAtkY.Text = p.AtkY.ToString()
+                txtAtkW.Text = p.AtkW.ToString() : txtAtkH.Text = p.AtkH.ToString()
+            Else
+                txtAtkX.Text = p.AtkPointX.ToString() : txtAtkY.Text = p.AtkPointY.ToString()
+                txtAtkW.Text = "0" : txtAtkH.Text = "0"
+            End If
 
             If p.AtkIntervalMs >= CInt(numAtkIntervalMs.Minimum) AndAlso p.AtkIntervalMs <= CInt(numAtkIntervalMs.Maximum) Then
                 numAtkIntervalMs.Value = p.AtkIntervalMs
@@ -440,6 +515,24 @@ Public Class VLTKWebBotForm
                     numSkillCd(i).Value = v
                 Next
             End If
+            If p.SkillX IsNot Nothing AndAlso p.SkillY IsNot Nothing AndAlso p.SkillW IsNot Nothing AndAlso p.SkillH IsNot Nothing Then
+                Dim n As Integer = SKILL_COUNT
+                n = Math.Min(n, p.SkillX.Length) : n = Math.Min(n, p.SkillY.Length)
+                n = Math.Min(n, p.SkillW.Length) : n = Math.Min(n, p.SkillH.Length)
+                For i As Integer = 0 To n - 1
+                    txtSkillX(i).Text = p.SkillX(i).ToString() : txtSkillY(i).Text = p.SkillY(i).ToString()
+                    txtSkillW(i).Text = p.SkillW(i).ToString() : txtSkillH(i).Text = p.SkillH(i).ToString()
+                Next
+            End If
+            If p.SkillReadyColorArgb IsNot Nothing Then
+                For i As Integer = 0 To Math.Min(SKILL_COUNT, p.SkillReadyColorArgb.Length) - 1
+                    _colorSkillReady(i) = Color.FromArgb(p.SkillReadyColorArgb(i))
+                    skillSwatch(i).BackColor = _colorSkillReady(i)
+                Next
+            End If
+            If p.SkillColorTolerance >= CInt(numSkillColorTol.Minimum) AndAlso p.SkillColorTolerance <= CInt(numSkillColorTol.Maximum) Then
+                numSkillColorTol.Value = p.SkillColorTolerance
+            End If
 
             If showLog Then Log("[Profile] Da tai: " & ProfilePath)
         Catch ex As Exception
@@ -463,18 +556,53 @@ Public Class VLTKWebBotForm
         SaveProfile(False)
     End Sub
 
-    Private Async Sub OnPickAtkClick(s As Object, e As EventArgs)
-        Log("[Pick] Sang cua so Game va click vao diem Auto-Attack...")
+    ' Pick vung ICON cho 1 skill cu the (mang txtSkillX/Y/W/H theo index i).
+    Private Async Sub OnPickSkillRegionClick(i As Integer)
+        Log("[Pick] Sang cua so Game va keo chon vung ICON cho Skill " & (i + 1) & "...")
         _game.Activate()
-        Dim p As System.Drawing.Point? = Await _game.PickPointAsync()
-        If p Is Nothing Then
+        Dim r As Rectangle? = Await _game.PickRegionAsync()
+        If r Is Nothing Then
             Log("[Pick] Da huy.")
             Return
         End If
-        _atkPoint = p.Value
-        lblAtkPoint.Text = "(" & _atkPoint.X & ", " & _atkPoint.Y & ")"
-        Log("[Pick] Diem Auto-Attack = " & lblAtkPoint.Text)
+        txtSkillX(i).Text = r.Value.X.ToString() : txtSkillY(i).Text = r.Value.Y.ToString()
+        txtSkillW(i).Text = r.Value.Width.ToString() : txtSkillH(i).Text = r.Value.Height.ToString()
+        lblSkillDetect(i).Text = "(chua lay mau)"
+        Log("[Pick] Icon Skill " & (i + 1) & " = (" & r.Value.X & "," & r.Value.Y & "," & r.Value.Width & "," & r.Value.Height & ")")
         SaveProfile(False)
+    End Sub
+
+    ' Lay mau "San sang" cho 1 skill: chup lai anh hien tai, crop dung vung
+    ' icon da Pick, cho nguoi dung bam vao dung pixel dai dien luc skill
+    ' DANG DUNG DUOC (khong bi xam/toi vi hoi chieu).
+    Private Async Sub OnPickSkillColorClick(i As Integer)
+        Dim w As Integer = ParseInt(txtSkillW(i).Text)
+        Dim h As Integer = ParseInt(txtSkillH(i).Text)
+        If w < 2 OrElse h < 2 Then
+            Log("[Mau Skill] Hay Pick vung Icon cho Skill " & (i + 1) & " truoc.")
+            Return
+        End If
+        Dim full As Bitmap = Await _game.CaptureFullAsync()
+        If full Is Nothing Then
+            Log("[Mau Skill] Khong chup duoc anh tu cua so Game.")
+            Return
+        End If
+        Using full
+            Using crop As Bitmap = CropSafe(full, ParseInt(txtSkillX(i).Text), ParseInt(txtSkillY(i).Text), w, h)
+                If crop Is Nothing OrElse crop.Width < 1 OrElse crop.Height < 1 Then
+                    Log("[Mau Skill] Vung icon Skill " & (i + 1) & " chua hop le.")
+                    Return
+                End If
+                Dim picked As Color? = ColorSamplerDialog.PickColor(crop)
+                If picked IsNot Nothing Then
+                    _colorSkillReady(i) = picked.Value
+                    skillSwatch(i).BackColor = picked.Value
+                    lblSkillDetect(i).Text = "(da lay mau San sang)"
+                    Log("[Mau Skill] Skill " & (i + 1) & " mau San sang = R" & picked.Value.R & " G" & picked.Value.G & " B" & picked.Value.B)
+                    SaveProfile(False)
+                End If
+            End Using
+        End Using
     End Sub
 
     ' Lay mau MAU CHU: chup lai anh hien tai, crop dung vung X/Y/W/H da Pick,
@@ -586,6 +714,51 @@ Public Class VLTKWebBotForm
             i += 1
         End While
         Return sb.ToString()
+    End Function
+
+    ' Mau trung binh (RGB) cua toan bo vung icon skill - dung de so sanh voi
+    ' mau "San sang" da luu, nham nhan biet icon dang sang (dung duoc) hay
+    ' dang bi xam/toi (con hoi chieu) ma khong can OCR.
+    Private Function AverageColor(bmp As Bitmap) As Color
+        Dim sr As Long = 0, sg As Long = 0, sb As Long = 0, cnt As Long = 0
+        Dim rect As New Rectangle(0, 0, bmp.Width, bmp.Height)
+        Dim bd As BitmapData = bmp.LockBits(rect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb)
+        Try
+            Dim buf(3) As Byte
+            For yy As Integer = 0 To bmp.Height - 1
+                Dim rowStart As Integer = yy * bd.Stride
+                For xx As Integer = 0 To bmp.Width - 1
+                    Marshal.Copy(bd.Scan0 + rowStart + xx * 4, buf, 0, 4)
+                    sb += buf(0) : sg += buf(1) : sr += buf(2) ' BGRA
+                    cnt += 1
+                Next
+            Next
+        Finally
+            bmp.UnlockBits(bd)
+        End Try
+        If cnt = 0 Then Return Color.Black
+        Return Color.FromArgb(CInt(sr \ cnt), CInt(sg \ cnt), CInt(sb \ cnt))
+    End Function
+
+    Private Function ColorDistance(a As Color, b As Color) As Double
+        Dim dr As Double = a.R - b.R
+        Dim dg As Double = a.G - b.G
+        Dim db As Double = a.B - b.B
+        Return Math.Sqrt(dr * dr + dg * dg + db * db)
+    End Function
+
+    ' Tra ve Nothing neu skill i CHUA duoc Pick vung Icon (khong the nhan
+    ' dien, phai rot ve timer). Tra ve True/False neu da Pick + da lay mau.
+    Private Function IsSkillReadyByColor(i As Integer, full As Bitmap) As Boolean?
+        Dim w As Integer = ParseInt(txtSkillW(i).Text)
+        Dim h As Integer = ParseInt(txtSkillH(i).Text)
+        If w < 2 OrElse h < 2 Then Return Nothing
+        Using crop As Bitmap = CropSafe(full, ParseInt(txtSkillX(i).Text), ParseInt(txtSkillY(i).Text), w, h)
+            If crop Is Nothing OrElse crop.Width < 2 OrElse crop.Height < 2 Then Return Nothing
+            Dim avg As Color = AverageColor(crop)
+            Dim dist As Double = ColorDistance(avg, _colorSkillReady(i))
+            Return dist < CDbl(numSkillColorTol.Value)
+        End Using
     End Function
 
     Private Function ReadBarPctFromBmp(bmp As Bitmap) As Integer
@@ -998,15 +1171,56 @@ Public Class VLTKWebBotForm
         If Not _running Then Return
         Try
             If chkAutoAttack.Checked Then
-                Await _game.CdpClickAt(_atkPoint.X, _atkPoint.Y)
-                Log("[Auto] Attack click @ (" & _atkPoint.X & "," & _atkPoint.Y & ")")
+                Dim ax As Integer = ParseInt(txtAtkX.Text)
+                Dim ay As Integer = ParseInt(txtAtkY.Text)
+                Dim aw As Integer = ParseInt(txtAtkW.Text)
+                Dim ah As Integer = ParseInt(txtAtkH.Text)
+                Dim cx As Integer, cy As Integer
+                If aw > 2 AndAlso ah > 2 Then
+                    cx = ax + _rndAtk.Next(0, aw)
+                    cy = ay + _rndAtk.Next(0, ah)
+                Else
+                    cx = ax : cy = ay
+                End If
+                Await _game.CdpClickAt(cx, cy)
+                Log("[Auto] Attack click @ (" & cx & "," & cy & ")" & If(aw > 2 AndAlso ah > 2, " [trong vung " & aw & "x" & ah & "]", ""))
             End If
+
             If chkAutoSkill.Checked Then
+                ' Chi chup 1 lan anh full (dung chung cho ca 5 skill) neu co
+                ' it nhat 1 skill da Pick vung Icon - tranh chup thua khi
+                ' khong ai dung tinh nang nhan dien mau.
+                Dim needShot As Boolean = False
                 For i As Integer = 0 To SKILL_COUNT - 1
-                    If chkSkillOn(i).Checked AndAlso DateTime.Now >= _skillNextReady(i) Then
-                        Await PressSkillAsync(i)
+                    If chkSkillOn(i).Checked AndAlso ParseInt(txtSkillW(i).Text) >= 2 AndAlso ParseInt(txtSkillH(i).Text) >= 2 Then
+                        needShot = True : Exit For
                     End If
                 Next
+                Dim shot As Bitmap = Nothing
+                Try
+                    If needShot Then shot = Await _game.CaptureFullAsync()
+
+                    For i As Integer = 0 To SKILL_COUNT - 1
+                        If Not chkSkillOn(i).Checked Then Continue For
+                        If DateTime.Now < _skillNextReady(i) Then Continue For ' con hoi chieu theo timer khai tay
+
+                        Dim readyByColor As Boolean? = If(shot IsNot Nothing, IsSkillReadyByColor(i, shot), Nothing)
+                        If readyByColor Is Nothing Then
+                            ' Chua Pick vung Icon cho skill nay -> giu hanh vi
+                            ' cu, chi dua vao timer khai tay.
+                            Await PressSkillAsync(i)
+                        ElseIf readyByColor.Value Then
+                            Await PressSkillAsync(i)
+                            lblSkillDetect(i).Text = "Mau: San sang -> da bam"
+                            lblSkillDetect(i).ForeColor = Color.FromArgb(120, 200, 120)
+                        Else
+                            lblSkillDetect(i).Text = "Mau: con hoi chieu (bo qua)"
+                            lblSkillDetect(i).ForeColor = Color.FromArgb(230, 140, 60)
+                        End If
+                    Next
+                Finally
+                    shot?.Dispose()
+                End Try
             End If
         Catch ex As Exception
             Log("[Auto] Loi: " & ex.Message)
