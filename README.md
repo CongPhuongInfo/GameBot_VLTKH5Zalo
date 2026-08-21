@@ -1,7 +1,7 @@
 # VLTK Web Bot – Bot cho webgame chạy trong trình duyệt (WebView2)
 
 <p align="center">
-  <img src="GameBot_VLTKH5Zalo-logo.png" width="600">
+  <img src="GameBot_VLTKH5Zalo-logo.png" width="800">
 </p>
 
 
